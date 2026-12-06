@@ -48,7 +48,7 @@ npm install
 
 | Variable | Where Read in Source | Purpose |
 | :--- | :--- | :--- |
-| `VITE_API_URL` | `src/config/constants.ts` | Backend base URL (origin without `/api`; fallback is `'http://localhost:5000/api'`) |
+| `VITE_API_URL` | `src/config/constants.ts` | Backend base URL (origin without `/api`; fallback is `'http://localhost:5000'`) |
 | `VITE_GOOGLE_CLIENT_ID` | `src/features/auth/components/GoogleSignIn.tsx` | Google Identity Services client ID |
 | `VITE_SENTRY_DSN` | `src/main.tsx` | Sentry client DSN |
 | `VITE_EMAILJS_SERVICE_ID` | `src/features/legal/pages/Contact.tsx` | EmailJS service ID |

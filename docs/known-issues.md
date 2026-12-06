@@ -1,6 +1,6 @@
 # Known Issues & Technical Debt (Frontend)
 
-All items below reflect current source code (`feat/dashboard-redesign`, base commit `dd6a848` + local Phase 1 & Phase 2 remediation edits) and are cross-referenced in [docs/api/integration.md](./api/integration.md).
+All items below reflect current source code (`fix/frontend-api-and-profile-security`, Phase 1 & Phase 2 remediation) and are cross-referenced in [docs/api/integration.md](./api/integration.md).
 
 ## 1. Confirmed Defects
 *(No remaining Phase 1–2 frontend blocking defects; see `authProvider` edge note under Unverified/Remaining Risks below.)*
@@ -18,7 +18,7 @@ All items below reflect current source code (`feat/dashboard-redesign`, base com
 - **`PaymentSuccess` (`GET /api/payment/verify/:sessionId`)** *(Phase 2-4 / `REM-003`)*: Mounted at `/payment-success` (`AppRouter.tsx` -> `PaymentSuccess.tsx`); references a legacy Stripe-style session verification endpoint not present on `PitchMint-Backend`.
 - **`VITE_RAZORPAY_KEY_ID` in `.env.example`** *(Phase 2-4 / `REM-014`)*: Retained as blank in `.env.example` even though Razorpay `keyId` is now provided dynamically by backend checkout session endpoints (`useRazorpay.ts`).
 
-## 5. Resolved in Phases 1 & 2 (Uncommitted Local Remediation)
+## 5. Resolved in Phases 1 & 2
 - **`REM-001` — API base URL double `/api` prefix**: Normalized via `normalizeApiBaseUrl()` in `src/config/constants.ts`.
 - **`REM-004` — Competitor regeneration payload**: Updated `IdeaCompetitors.tsx` from `{ forceRefresh }` to `{ regenerate }`.
 - **`REM-005` — Secure profile password update & post-change logout**: Added `Current Password`, backend-aligned validation (`src/shared/utils/password.util.ts`), separated `handlePasswordUpdate`, scoped `401` `'Incorrect current password'` preservation in `src/shared/lib/api.ts`, and implemented post-change `logout(notice)` + redirect to `/signin` across `Profile.tsx`, `authSlice.ts`, and `Signin.tsx`.

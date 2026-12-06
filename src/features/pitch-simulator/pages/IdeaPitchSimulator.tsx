@@ -105,9 +105,6 @@ const IdeaPitchSimulator = () => {
       setLoading(true);
       setError(null);
       setCreditError(null);
-      setQuestions([]);
-      setCurrentQuestion(null);
-      setFeedback(null);
 
       const response = await api.post(
         `/api/pitch-simulator/simulate/${idea._id}`,

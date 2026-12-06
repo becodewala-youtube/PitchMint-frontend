@@ -213,5 +213,6 @@ describe('IdeaPitchSimulator', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /cancel/i }));
     expect(screen.queryByText('Insufficient Credits')).not.toBeInTheDocument();
+    expect(screen.getByText('How do you prevent churn in month 3?')).toBeInTheDocument();
   });
 });

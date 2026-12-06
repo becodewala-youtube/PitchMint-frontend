@@ -42,7 +42,7 @@ const Profile = () => {
   const [showCurrentPassword, setShowCurrentPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const { user } = useSelector((state: RootState) => state.auth);
+  const { user, token } = useSelector((state: RootState) => state.auth);
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
 
@@ -62,9 +62,9 @@ const Profile = () => {
   });
 
   useEffect(() => {
-    if (!user) {
+    if (!user && token) {
       dispatch(loadUser());
-    } else {
+    } else if (user) {
       setProfileData(prev => ({
         ...prev,
         name: user.name,
@@ -72,7 +72,7 @@ const Profile = () => {
       }));
       setCreditBalance(user.credits || 0);
     }
-  }, [user, dispatch]);
+  }, [user, token, dispatch]);
 
   useEffect(() => {
     if (activeTab === 'credits') {

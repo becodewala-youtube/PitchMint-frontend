@@ -227,6 +227,8 @@ describe('Profile component', () => {
       expect(store.getState().auth.isAuthenticated).toBe(false);
       expect(store.getState().auth.token).toBeNull();
       expect(store.getState().auth.user).toBeNull();
+      expect(store.getState().auth.error).toBeNull();
+      expect(api.get).not.toHaveBeenCalled();
       expect(localStorage.getItem('token')).toBeNull();
       expect(
         screen.getByText('Password updated successfully. Please sign in again with your new password.')
