@@ -32,11 +32,35 @@ export function getIdeaScores(idea: Idea): IdeaScoreVector {
   };
 }
 
+function hasTextContent(record?: Record<string, unknown>): boolean {
+  if (!record) return false;
+  return Object.values(record).some(
+    (value) => typeof value === 'string' && value.trim().length > 0
+  );
+}
+
+/**
+ * Checks whether each deliverable has real generated content rather than an
+ * empty Mongoose default subdocument (e.g. `{ competitors: [] }` or `{ questions: [] }`).
+ */
 export function getIdeaDeliverables(idea: Idea): IdeaDeliverables {
-  const deck = Boolean(idea.pitchDeckContent);
-  const canvas = Boolean(idea.canvasContent);
-  const competitors = Boolean(idea.competitorAnalysis);
-  const arena = Boolean(idea.pitchSimulation);
+  const deck = hasTextContent(idea.pitchDeckContent as Record<string, unknown> | undefined);
+  const canvas = hasTextContent(idea.canvasContent as Record<string, unknown> | undefined);
+
+  const compAnalysis = idea.competitorAnalysis as
+    | { summary?: unknown; competitors?: unknown[] }
+    | undefined;
+  const compSummary =
+    typeof compAnalysis?.summary === 'string' && compAnalysis.summary.trim().length > 0;
+  const compItems =
+    Array.isArray(compAnalysis?.competitors) && compAnalysis.competitors.length > 0;
+  const competitors = Boolean(compSummary || compItems);
+
+  const arena = Boolean(
+    Array.isArray(idea.pitchSimulation?.questions) &&
+      idea.pitchSimulation.questions.length > 0
+  );
+
   const completedCount = [deck, canvas, competitors, arena].filter(Boolean).length;
   return { deck, canvas, competitors, arena, completedCount };
 }
