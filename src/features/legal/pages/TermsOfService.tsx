@@ -1,7 +1,14 @@
-import { Users, FileText, CreditCard, Shield, AlertTriangle, Scale, Mail } from 'lucide-react';
+import { Mail } from 'lucide-react';
 import { ROUTES } from '@/app/router/routes.config';
 import LegalEditorialShell, { type LegalTocItem } from '../components/LegalEditorialShell';
-import { LegalDocumentIcon } from '../components/LegalIcons';
+import {
+  LegalDocumentIcon,
+  LegalShieldIcon,
+  RealisticCreditCardIcon,
+  RealisticScaleIcon,
+  RealisticUsersIcon,
+  RealisticWarningBadgeIcon,
+} from '../components/LegalIcons';
 import {
   LegalBulletList,
   LegalCtaCard,
@@ -13,7 +20,7 @@ const TERMS_SECTIONS = [
   {
     id: 'acceptance-of-terms',
     number: '01',
-    icon: Users,
+    icon: RealisticUsersIcon,
     tocLabel: 'Acceptance',
     title: 'Acceptance of Terms',
     content: [
@@ -26,7 +33,7 @@ const TERMS_SECTIONS = [
   {
     id: 'service-description',
     number: '02',
-    icon: FileText,
+    icon: LegalDocumentIcon,
     tocLabel: 'Service Scope',
     title: 'Service Description',
     content: [
@@ -40,7 +47,7 @@ const TERMS_SECTIONS = [
   {
     id: 'payment-and-credits',
     number: '03',
-    icon: CreditCard,
+    icon: RealisticCreditCardIcon,
     tocLabel: 'Payment & Credits',
     title: 'Payment and Credits',
     content: [
@@ -55,7 +62,7 @@ const TERMS_SECTIONS = [
   {
     id: 'user-responsibilities',
     number: '04',
-    icon: Shield,
+    icon: LegalShieldIcon,
     tocLabel: 'Responsibilities',
     title: 'User Responsibilities',
     content: [
@@ -70,7 +77,7 @@ const TERMS_SECTIONS = [
   {
     id: 'prohibited-uses',
     number: '05',
-    icon: AlertTriangle,
+    icon: RealisticWarningBadgeIcon,
     tocLabel: 'Prohibited Uses',
     title: 'Prohibited Uses',
     content: [
@@ -85,7 +92,7 @@ const TERMS_SECTIONS = [
   {
     id: 'limitation-of-liability',
     number: '06',
-    icon: Scale,
+    icon: RealisticScaleIcon,
     tocLabel: 'Liability Cap',
     title: 'Limitation of Liability',
     content: [
@@ -131,7 +138,7 @@ const TermsOfService = () => {
         </>
       }
     >
-      <LegalSectionCard id="overview" number="00" title="Welcome to PitchMint" icon={FileText} accent>
+      <LegalSectionCard id="overview" number="00" title="Welcome to PitchMint" icon={LegalDocumentIcon} accent>
         <p className="text-[13px] text-gray-300 leading-relaxed">
           Welcome to PitchMint! These Terms of Service (&ldquo;Terms&rdquo;) govern your use of our
           AI-powered startup validation platform. Please read these terms carefully before using our

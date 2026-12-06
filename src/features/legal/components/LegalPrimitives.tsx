@@ -1,12 +1,11 @@
-import { ReactNode } from 'react';
+import { type ComponentType, ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import type { LucideIcon } from 'lucide-react';
 
 interface LegalSectionCardProps {
   id: string;
   number: string;
   title: string;
-  icon?: LucideIcon;
+  icon?: ComponentType<{ className?: string }>;
   accent?: boolean;
   children: ReactNode;
 }
@@ -34,8 +33,8 @@ export function LegalSectionCard({
           {number}
         </span>
         {Icon && (
-          <div className="w-7 h-7 rounded-lg bg-[#141414] border border-white/10 flex items-center justify-center flex-shrink-0">
-            <Icon className="w-3.5 h-3.5 text-[#a78bfa]" aria-hidden="true" />
+          <div className="w-8 h-8 rounded-xl bg-[#18181f] border border-white/10 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] flex items-center justify-center flex-shrink-0">
+            <Icon className="w-4 h-4" />
           </div>
         )}
         <h2 className="text-[17px] sm:text-[19px] font-semibold tracking-tight text-white">

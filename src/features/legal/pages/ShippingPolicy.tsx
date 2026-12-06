@@ -1,19 +1,15 @@
-import {
-  ArrowRight,
-  CheckCircle2,
-  Clock,
-  Cloud,
-  Globe,
-  HelpCircle,
-  Mail,
-  Server,
-  Shield,
-  Wifi,
-  Zap,
-} from 'lucide-react';
+import { ArrowRight, CheckCircle2, HelpCircle, Mail } from 'lucide-react';
 import { ROUTES } from '@/app/router/routes.config';
 import LegalEditorialShell, { type LegalTocItem } from '../components/LegalEditorialShell';
-import { LegalBoltIcon } from '../components/LegalIcons';
+import {
+  LegalBoltIcon,
+  LegalShieldIcon,
+  RealisticClockIcon,
+  RealisticCloudIcon,
+  RealisticDatabaseIcon,
+  RealisticGlobeIcon,
+  RealisticWifiSignalIcon,
+} from '../components/LegalIcons';
 import {
   LegalBulletList,
   LegalCtaCard,
@@ -24,22 +20,22 @@ import {
 
 const DELIVERY_FEATURES = [
   {
-    icon: Zap,
+    icon: LegalBoltIcon,
     title: 'Instant Delivery',
     description: 'All services are delivered instantly upon payment confirmation',
   },
   {
-    icon: Cloud,
+    icon: RealisticCloudIcon,
     title: 'Cloud-Based Services',
     description: 'No physical shipping required — everything is digital and cloud-based',
   },
   {
-    icon: Globe,
+    icon: RealisticGlobeIcon,
     title: 'Global Availability',
     description: 'Access your services from anywhere in the world, 24/7',
   },
   {
-    icon: Wifi,
+    icon: RealisticWifiSignalIcon,
     title: 'Real-time Access',
     description: 'Credits and features are activated immediately after successful payment',
   },
@@ -130,7 +126,7 @@ const ShippingPolicy = () => {
         id="digital-services"
         number="01"
         title="100% Digital Services"
-        icon={Server}
+        icon={RealisticDatabaseIcon}
         accent
       >
         <p className="text-[13px] text-gray-300 leading-relaxed">
@@ -140,15 +136,15 @@ const ShippingPolicy = () => {
         </p>
       </LegalSectionCard>
 
-      <LegalSectionCard id="delivery-features" number="02" title="Delivery Features" icon={Zap}>
+      <LegalSectionCard id="delivery-features" number="02" title="Delivery Features" icon={LegalBoltIcon}>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           {DELIVERY_FEATURES.map((feature) => (
             <div
               key={feature.title}
               className="rounded-xl bg-[#141414] border border-white/10 p-4 hover:border-white/20 transition-colors"
             >
-              <div className="w-8 h-8 rounded-lg bg-[#0a0a0a] border border-white/10 flex items-center justify-center mb-3">
-                <feature.icon className="w-4 h-4 text-[#a78bfa]" aria-hidden="true" />
+              <div className="w-9 h-9 rounded-xl bg-[#18181f] border border-white/10 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] flex items-center justify-center mb-3">
+                <feature.icon className="w-5 h-5" />
               </div>
               <h3 className="text-[13px] font-semibold text-white mb-1">{feature.title}</h3>
               <p className="text-[12px] text-gray-400 leading-relaxed">{feature.description}</p>
@@ -161,7 +157,7 @@ const ShippingPolicy = () => {
         id="service-delivery-times"
         number="03"
         title="Service Delivery Times"
-        icon={Clock}
+        icon={RealisticClockIcon}
       >
         <div className="space-y-2.5">
           {SERVICE_DELIVERY_SLA.map((item) => (
@@ -187,7 +183,7 @@ const ShippingPolicy = () => {
         id="technical-requirements"
         number="04"
         title="Technical Requirements"
-        icon={Shield}
+        icon={LegalShieldIcon}
       >
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="rounded-xl bg-[#141414] border border-white/10 p-4">

@@ -1,8 +1,15 @@
-import { Globe, Heart, Rocket, Sparkles, Target, Zap } from 'lucide-react';
+import { Rocket, Sparkles } from 'lucide-react';
 import { ROUTES } from '@/app/router/routes.config';
 import NumberTicker from '@/shared/components/ui/NumberTicker';
 import LegalEditorialShell from '../components/LegalEditorialShell';
-import { LegalCompassIcon } from '../components/LegalIcons';
+import {
+  LegalBoltIcon,
+  LegalCompassIcon,
+  LegalDocumentIcon,
+  RealisticGlobeIcon,
+  RealisticHeartIcon,
+  RealisticTargetIcon,
+} from '../components/LegalIcons';
 import {
   LegalCtaCard,
   LegalSectionCard,
@@ -19,25 +26,25 @@ const STATS = [
 
 const VALUES = [
   {
-    icon: Target,
+    icon: RealisticTargetIcon,
     title: 'Mission-Driven',
     description:
       'Empowering entrepreneurs to validate their ideas and bring innovation to market faster.',
   },
   {
-    icon: Heart,
+    icon: RealisticHeartIcon,
     title: 'Entrepreneur-First',
     description:
       "Built by entrepreneurs, for entrepreneurs. We understand your journey because we've lived it.",
   },
   {
-    icon: Zap,
+    icon: LegalBoltIcon,
     title: 'Innovation',
     description:
       'Leveraging cutting-edge AI technology to provide insights that were once available only to large corporations.',
   },
   {
-    icon: Globe,
+    icon: RealisticGlobeIcon,
     title: 'Global Impact',
     description:
       'Supporting startups worldwide, from solo founders to growing teams, across every industry.',
@@ -75,7 +82,7 @@ const About = () => {
         </div>
 
         {/* Our Story */}
-        <LegalSectionCard id="our-story" number="01" title="Our Story" accent>
+        <LegalSectionCard id="our-story" number="01" title="Our Story" icon={LegalDocumentIcon} accent>
           <div className="space-y-3 text-[13px] text-gray-300 leading-relaxed">
             <p>
               PitchMint was born from a simple observation: countless brilliant startup ideas fail
@@ -96,7 +103,7 @@ const About = () => {
         </LegalSectionCard>
 
         {/* Our Values */}
-        <LegalSectionCard id="our-values" number="02" title="Our Values">
+        <LegalSectionCard id="our-values" number="02" title="Our Values" icon={LegalCompassIcon}>
           <p className="text-[12px] text-gray-400 mb-4 -mt-1">What drives us every day</p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {VALUES.map((value) => (
@@ -104,8 +111,8 @@ const About = () => {
                 key={value.title}
                 className="rounded-xl bg-[#141414] border border-white/10 p-4 hover:border-white/20 transition-colors flex items-start gap-3.5"
               >
-                <div className="w-9 h-9 rounded-xl bg-[#0a0a0a] border border-white/10 flex items-center justify-center flex-shrink-0">
-                  <value.icon className="w-4 h-4 text-[#a78bfa]" aria-hidden="true" />
+                <div className="w-9 h-9 rounded-xl bg-[#18181f] border border-white/10 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] flex items-center justify-center flex-shrink-0">
+                  <value.icon className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
                   <h3 className="text-[14px] font-semibold text-white mb-1">{value.title}</h3>

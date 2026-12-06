@@ -1,7 +1,14 @@
-import { Shield, Eye, Database, Lock, UserCheck, Globe } from 'lucide-react';
+import { Shield } from 'lucide-react';
 import { ROUTES } from '@/app/router/routes.config';
 import LegalEditorialShell, { type LegalTocItem } from '../components/LegalEditorialShell';
-import { LegalShieldIcon } from '../components/LegalIcons';
+import {
+  LegalShieldIcon,
+  RealisticDatabaseIcon,
+  RealisticEyeIcon,
+  RealisticGlobeIcon,
+  RealisticUserBadgeIcon,
+  RealisticVaultLockIcon,
+} from '../components/LegalIcons';
 import {
   LegalBulletList,
   LegalCtaCard,
@@ -13,7 +20,7 @@ const PRIVACY_SECTIONS = [
   {
     id: 'information-we-collect',
     number: '01',
-    icon: Eye,
+    icon: RealisticEyeIcon,
     tocLabel: 'Data Collection',
     title: 'Information We Collect',
     content: [
@@ -27,7 +34,7 @@ const PRIVACY_SECTIONS = [
   {
     id: 'how-we-use',
     number: '02',
-    icon: Database,
+    icon: RealisticDatabaseIcon,
     tocLabel: 'Usage & Processing',
     title: 'How We Use Your Information',
     content: [
@@ -42,7 +49,7 @@ const PRIVACY_SECTIONS = [
   {
     id: 'data-security',
     number: '03',
-    icon: Lock,
+    icon: RealisticVaultLockIcon,
     tocLabel: 'Security & Encryption',
     title: 'Data Security',
     content: [
@@ -57,7 +64,7 @@ const PRIVACY_SECTIONS = [
   {
     id: 'your-rights',
     number: '04',
-    icon: UserCheck,
+    icon: RealisticUserBadgeIcon,
     tocLabel: 'Privacy Rights',
     title: 'Your Rights',
     content: [
@@ -72,7 +79,7 @@ const PRIVACY_SECTIONS = [
   {
     id: 'data-sharing',
     number: '05',
-    icon: Globe,
+    icon: RealisticGlobeIcon,
     tocLabel: 'Third-Party Sharing',
     title: 'Data Sharing',
     content: [
@@ -122,7 +129,7 @@ const PrivacyPolicy = () => {
         id="overview"
         number="00"
         title="Our Commitment to Your Privacy"
-        icon={Shield}
+        icon={LegalShieldIcon}
         accent
       >
         <p className="text-[13px] text-gray-300 leading-relaxed">

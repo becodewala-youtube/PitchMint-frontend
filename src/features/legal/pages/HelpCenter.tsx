@@ -4,16 +4,19 @@ import {
   Brain,
   CheckCircle2,
   ChevronDown,
-  Clock,
   CreditCard,
-  Mail,
   MessageSquare,
   Search,
   Zap,
 } from 'lucide-react';
 import { ROUTES } from '@/app/router/routes.config';
 import LegalEditorialShell from '../components/LegalEditorialShell';
-import { LegalHelpIcon } from '../components/LegalIcons';
+import {
+  LegalHelpIcon,
+  LegalMailIcon,
+  RealisticChatBubbleIcon,
+  RealisticClockIcon,
+} from '../components/LegalIcons';
 import { ShimmerLink, ShinyLink } from '../components/LegalPrimitives';
 
 const FAQS = [
@@ -149,9 +152,9 @@ const HelpCenter = () => {
 
         {/* FAQ Accordion */}
         <section>
-          <div className="flex items-center gap-2.5 mb-3.5">
-            <div className="w-7 h-7 rounded-lg bg-[#141414] border border-white/10 flex items-center justify-center">
-              <MessageSquare className="w-3.5 h-3.5 text-[#a78bfa]" aria-hidden="true" />
+          <div className="flex items-center gap-3 mb-3.5">
+            <div className="w-9 h-9 rounded-xl bg-[#18181f] border border-white/10 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] flex items-center justify-center">
+              <RealisticChatBubbleIcon className="w-5 h-5" />
             </div>
             <h2 className="text-[17px] sm:text-[19px] font-semibold tracking-tight text-white">
               Frequently Asked Questions
@@ -254,8 +257,8 @@ const HelpCenter = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="rounded-xl bg-[#141414] border border-white/10 p-5 flex flex-col justify-between gap-4">
               <div>
-                <div className="w-9 h-9 rounded-xl bg-[#0a0a0a] border border-white/10 flex items-center justify-center mb-3">
-                  <Mail className="w-4 h-4 text-[#a78bfa]" aria-hidden="true" />
+                <div className="w-9 h-9 rounded-xl bg-[#18181f] border border-white/10 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] flex items-center justify-center mb-3">
+                  <LegalMailIcon className="w-5 h-5" />
                 </div>
                 <h3 className="text-[14px] font-semibold text-white mb-1">Email Support</h3>
                 <p className="text-[12px] text-gray-400">Get detailed help via email</p>
@@ -270,8 +273,8 @@ const HelpCenter = () => {
 
             <div className="rounded-xl bg-[#141414] border border-white/10 p-5 flex flex-col justify-between gap-4">
               <div>
-                <div className="w-9 h-9 rounded-xl bg-[#0a0a0a] border border-white/10 flex items-center justify-center mb-3">
-                  <Clock className="w-4 h-4 text-emerald-400" aria-hidden="true" />
+                <div className="w-9 h-9 rounded-xl bg-[#18181f] border border-white/10 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] flex items-center justify-center mb-3">
+                  <RealisticClockIcon className="w-5 h-5" />
                 </div>
                 <h3 className="text-[14px] font-semibold text-white mb-1">Response Time</h3>
                 <p className="text-[12px] text-gray-400">We typically respond within</p>

@@ -133,7 +133,7 @@ const LegalEditorialShell = ({
           transition={{ duration: 0.35, ease: 'easeOut' }}
           className="flex items-start gap-4 mb-8"
         >
-          <div className="w-12 h-12 rounded-2xl bg-[#141414] border border-white/10 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.05)] flex items-center justify-center flex-shrink-0">
+          <div className="w-12 h-12 rounded-2xl bg-[#18181f] border border-white/10 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] flex items-center justify-center flex-shrink-0">
             {icon}
           </div>
           <div className="min-w-0">

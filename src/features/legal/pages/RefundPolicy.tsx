@@ -1,7 +1,7 @@
-import { ArrowRight, CheckCircle, Clock, Mail, MessageSquare, XCircle } from 'lucide-react';
+import { ArrowRight, CheckCircle, Mail, MessageSquare, XCircle } from 'lucide-react';
 import { ROUTES } from '@/app/router/routes.config';
 import LegalEditorialShell, { type LegalTocItem } from '../components/LegalEditorialShell';
-import { LegalRefundIcon } from '../components/LegalIcons';
+import { LegalRefundIcon, RealisticClockIcon } from '../components/LegalIcons';
 import {
   LegalBulletList,
   LegalCtaCard,
@@ -83,7 +83,7 @@ const RefundPolicy = () => {
         </>
       }
     >
-      <LegalSectionCard id="refund-window" number="01" title="7-Day Refund Window" icon={Clock} accent>
+      <LegalSectionCard id="refund-window" number="01" title="7-Day Refund Window" icon={RealisticClockIcon} accent>
         <p className="text-[13px] text-gray-300 leading-relaxed">
           We offer a 7-day refund policy for credit purchases. If you&apos;re not satisfied with your
           purchase and haven&apos;t used the credits, you can request a full refund within 7 days of

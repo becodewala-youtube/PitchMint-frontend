@@ -1,6 +1,7 @@
-import { FileQuestion, HelpCircle, Home, Search } from 'lucide-react';
+import { HelpCircle, Home, Search } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { ROUTES } from '@/app/router/routes.config';
+import { LegalNotFoundIcon } from '../components/LegalIcons';
 import { ShimmerLink, ShinyLink } from '../components/LegalPrimitives';
 
 const DOT_GRID_BG =
@@ -32,9 +33,9 @@ const NotFound = () => {
           <motion.div
             animate={{ y: [-6, 6, -6] }}
             transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-            className="relative z-10 w-16 h-16 bg-[#0a0a0a] border border-white/10 rounded-2xl flex items-center justify-center shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)]"
+            className="relative z-10 w-16 h-16 bg-[#18181f] border border-white/10 rounded-2xl flex items-center justify-center shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)]"
           >
-            <FileQuestion className="w-8 h-8 text-[#a78bfa]" aria-hidden="true" />
+            <LegalNotFoundIcon className="w-9 h-9" />
 
             <motion.div
               animate={{ rotate: 360 }}
