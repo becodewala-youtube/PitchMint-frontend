@@ -64,6 +64,9 @@ export const handlers = [
   http.get('*/api/idea/saved', () => {
     return HttpResponse.json({ ideas: [] });
   }),
+  http.get('*/api/history', () => {
+    return HttpResponse.json([]);
+  }),
   http.get('*/api/idea/:id', ({ params }) => {
     return HttpResponse.json({
       _id: params.id,
