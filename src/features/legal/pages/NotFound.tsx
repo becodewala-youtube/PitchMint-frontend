@@ -1,7 +1,7 @@
 import { HelpCircle, Home, Search } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { ROUTES } from '@/app/router/routes.config';
-import { LegalNotFoundIcon } from '../components/LegalIcons';
+import { LegalNotFoundIcon, RealisticEarthIcon } from '../components/LegalIcons';
 import { ShimmerLink, ShinyLink } from '../components/LegalPrimitives';
 
 const DOT_GRID_BG =
@@ -19,13 +19,26 @@ const NotFound = () => {
         <div className="relative w-44 h-44 mb-7 flex items-center justify-center">
           <div className="absolute inset-6 bg-[#7c3aed]/15 blur-2xl rounded-full pointer-events-none" />
 
-          <motion.div
-            animate={{ rotate: 360 }}
-            transition={{ duration: 22, repeat: Infinity, ease: 'linear' }}
-            className="absolute inset-2 border border-dashed border-white/15 rounded-full"
-          />
+          {/* Second (Outer) Orbit Ring + Realistic Earth */}
           <motion.div
             animate={{ rotate: -360 }}
+            transition={{ duration: 18, repeat: Infinity, ease: 'linear' }}
+            className="absolute inset-2 border border-dashed border-white/15 rounded-full"
+          >
+            <div className="absolute top-1/2 left-0 -translate-x-1/2 -translate-y-1/2">
+              <motion.div
+                animate={{ rotate: 360 }}
+                transition={{ duration: 18, repeat: Infinity, ease: 'linear' }}
+                className="rounded-full shadow-[0_0_18px_rgba(56,189,248,0.45)]"
+              >
+                <RealisticEarthIcon className="w-9 h-9" />
+              </motion.div>
+            </div>
+          </motion.div>
+
+          {/* Inner Orbit Ring */}
+          <motion.div
+            animate={{ rotate: 360 }}
             transition={{ duration: 15, repeat: Infinity, ease: 'linear' }}
             className="absolute inset-7 border border-dashed border-[#7c3aed]/40 rounded-full"
           />
@@ -40,7 +53,7 @@ const NotFound = () => {
             <motion.div
               animate={{ rotate: 360 }}
               transition={{ duration: 8, repeat: Infinity, ease: 'linear' }}
-              className="absolute inset-[-32px]"
+              className="absolute inset-[-28px]"
             >
               <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 w-7 h-7 bg-[#141414] border border-white/15 rounded-full flex items-center justify-center">
                 <Search className="w-3.5 h-3.5 text-gray-300" aria-hidden="true" />

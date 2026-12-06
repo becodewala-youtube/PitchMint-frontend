@@ -516,3 +516,88 @@ export function RealisticChatBubbleIcon({ className = 'w-4 h-4' }: LegalIconProp
     </svg>
   );
 }
+
+/** Realistic 3D planet Earth with deep ocean gradient, continents, cloud wisps, and night-side shadow. */
+export function RealisticEarthIcon({ className = 'w-8 h-8' }: LegalIconProps) {
+  const uid = useSafeSvgId('r-earth');
+  return (
+    <svg viewBox="0 0 36 36" fill="none" className={className} aria-hidden="true" focusable="false">
+      <defs>
+        <radialGradient id={`${uid}-ocean`} cx="32%" cy="28%" r="72%">
+          <stop offset="0%" stopColor="#93c5fd" />
+          <stop offset="35%" stopColor="#0ea5e9" />
+          <stop offset="72%" stopColor="#0369a1" />
+          <stop offset="100%" stopColor="#082f49" />
+        </radialGradient>
+        <linearGradient id={`${uid}-land`} x1="7" y1="7" x2="27" y2="28" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#86efac" />
+          <stop offset="50%" stopColor="#22c55e" />
+          <stop offset="100%" stopColor="#15803d" />
+        </linearGradient>
+        <radialGradient id={`${uid}-shade`} cx="75%" cy="75%" r="70%">
+          <stop offset="0%" stopColor="#020617" stopOpacity="0.62" />
+          <stop offset="55%" stopColor="#020617" stopOpacity="0.18" />
+          <stop offset="100%" stopColor="#020617" stopOpacity="0" />
+        </radialGradient>
+        <clipPath id={`${uid}-clip`}>
+          <circle cx="18" cy="18" r="14.5" />
+        </clipPath>
+      </defs>
+
+      {/* Subtle atmospheric glow rim */}
+      <circle cx="18" cy="18" r="15.4" fill="#38bdf8" fillOpacity="0.16" />
+
+      <g clipPath={`url(#${uid}-clip)`}>
+        {/* Deep spherical ocean */}
+        <circle cx="18" cy="18" r="14.5" fill={`url(#${uid}-ocean)`} />
+
+        {/* Americas & Atlantic landmass */}
+        <path
+          d="M7.5 8.5C10.2 7.2 13.6 7.8 14.8 9.8C15.8 11.4 13.9 13.1 13.4 14.6C12.8 16.4 15.6 17.6 16.2 19.8C16.8 22.1 14.8 25.8 12.6 26.8C10.9 27.6 9.8 25.3 9.2 22.8C8.5 20.1 6.4 18.2 6.2 15.1C6 12.4 5.9 9.3 7.5 8.5Z"
+          fill={`url(#${uid}-land)`}
+        />
+
+        {/* Afro-Eurasia & Saharan warm highland */}
+        <path
+          d="M19.8 7.2C23.1 6.6 27.4 8.2 29.4 11.4C31.2 14.3 30.2 18.6 27.8 20.8C25.8 22.6 24.4 25.4 22.2 25.8C20.2 26.1 19.2 23.1 19.6 20.4C19.9 18.4 18.1 16.8 18.2 14.6C18.3 12.2 17.6 7.7 19.8 7.2Z"
+          fill={`url(#${uid}-land)`}
+        />
+        <path
+          d="M21.4 13.8C23.2 13.2 25.6 13.9 26.4 15.4C26.9 16.4 25.4 17.6 23.6 17.6C21.8 17.6 20.2 14.2 21.4 13.8Z"
+          fill="#eab308"
+          fillOpacity="0.45"
+        />
+
+        {/* Polar ice cap & wispy cloud bands */}
+        <ellipse cx="18" cy="4.8" rx="7.5" ry="2.2" fill="#f8fafc" fillOpacity="0.72" />
+        <path
+          d="M6.5 12.8C9.8 11.6 14.2 12.1 17.6 13.2M15.4 21.6C19.2 20.4 24.4 21 28.4 22.6"
+          stroke="#ffffff"
+          strokeOpacity="0.52"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+        />
+        <path
+          d="M11.2 9.4C13.8 8.9 16.4 9.2 19.2 9.8"
+          stroke="#ffffff"
+          strokeOpacity="0.38"
+          strokeWidth="1.2"
+          strokeLinecap="round"
+        />
+
+        {/* Day-to-night spherical terminator shadow */}
+        <circle cx="18" cy="18" r="14.5" fill={`url(#${uid}-shade)`} />
+      </g>
+
+      {/* Crisp atmospheric glass edge */}
+      <circle cx="18" cy="18" r="14.5" stroke="#bae6fd" strokeOpacity="0.45" strokeWidth="0.8" />
+      <path
+        d="M8.8 11.4C10.8 8.4 14.2 6.8 17.8 6.8"
+        stroke="#ffffff"
+        strokeOpacity="0.45"
+        strokeWidth="1.2"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
