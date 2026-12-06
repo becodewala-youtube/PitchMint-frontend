@@ -1,247 +1,140 @@
-
-import { motion } from 'framer-motion';
-import PageBackground from '@/shared/components/ui/PageBackground';
+import { Globe, Heart, Rocket, Sparkles, Target, Zap } from 'lucide-react';
+import { ROUTES } from '@/app/router/routes.config';
+import NumberTicker from '@/shared/components/ui/NumberTicker';
+import LegalEditorialShell from '../components/LegalEditorialShell';
+import { LegalCompassIcon } from '../components/LegalIcons';
 import {
-  Target,
-  Heart,
-  Rocket,
-  Globe,
-  Zap,
-  Sparkles
-} from 'lucide-react';
+  LegalCtaCard,
+  LegalSectionCard,
+  ShimmerLink,
+  ShinyLink,
+} from '../components/LegalPrimitives';
+
+const STATS = [
+  { value: 100, suffix: '+', label: 'Ideas Validated' },
+  { value: 5, suffix: '+', label: 'Entrepreneurs Helped' },
+  { value: 95, suffix: '%', label: 'Satisfaction Rate' },
+  { value: 5, suffix: '+', label: 'Countries Served' },
+] as const;
+
+const VALUES = [
+  {
+    icon: Target,
+    title: 'Mission-Driven',
+    description:
+      'Empowering entrepreneurs to validate their ideas and bring innovation to market faster.',
+  },
+  {
+    icon: Heart,
+    title: 'Entrepreneur-First',
+    description:
+      "Built by entrepreneurs, for entrepreneurs. We understand your journey because we've lived it.",
+  },
+  {
+    icon: Zap,
+    title: 'Innovation',
+    description:
+      'Leveraging cutting-edge AI technology to provide insights that were once available only to large corporations.',
+  },
+  {
+    icon: Globe,
+    title: 'Global Impact',
+    description:
+      'Supporting startups worldwide, from solo founders to growing teams, across every industry.',
+  },
+] as const;
 
 const About = () => {
-
-  const stats = [
-    { value: '100+', label: 'Ideas Validated' },
-    { value: '5+', label: 'Entrepreneurs Helped' },
-    { value: '95%', label: 'Satisfaction Rate' },
-    { value: '5+', label: 'Countries Served' }
-  ];
-
-  const values = [
-    {
-      icon: Target,
-      title: 'Mission-Driven',
-      description: 'Empowering entrepreneurs to validate their ideas and bring innovation to market faster.',
-      color: 'from-blue-500 to-cyan-500',
-      bgGradient: 'from-blue-500/10 to-cyan-500/10'
-    },
-    {
-      icon: Heart,
-      title: 'Entrepreneur-First',
-      description: 'Built by entrepreneurs, for entrepreneurs. We understand your journey because we\'ve lived it.',
-      color: 'from-pink-500 to-rose-500',
-      bgGradient: 'from-pink-500/10 to-rose-500/10'
-    },
-    {
-      icon: Zap,
-      title: 'Innovation',
-      description: 'Leveraging cutting-edge AI technology to provide insights that were once available only to large corporations.',
-      color: 'from-yellow-500 to-orange-500',
-      bgGradient: 'from-yellow-500/10 to-orange-500/10'
-    },
-    {
-      icon: Globe,
-      title: 'Global Impact',
-      description: 'Supporting startups worldwide, from solo founders to growing teams, across every industry.',
-      color: 'from-green-500 to-emerald-500',
-      bgGradient: 'from-green-500/10 to-emerald-500/10'
-    }
-  ];
-
   return (
-    <div className={`min-h-screen relative overflow-hidden bg-[#0a0118]`}>
-      <PageBackground theme="violet" />
-
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        {/* Enhanced Header */}
-        <motion.div
-          className="mb-6"
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1 }}
-        >
-          <div className="flex justify-center mb-4">
-            <div className="flex items-center gap-4 text-center">
-              <div
-                className={`hidden md:flex md:w-8 md:h-8 w-6 h-6 rounded-2xl bg-gradient-to-br from-pink-600 via-rose-600 to-red-600 items-center justify-center shadow-2xl ${
-                  'shadow-pink-500/50'
-                }`}
-              >
-                <Heart className="md:w-4 md:h-4 w-3 h-3 text-white" />
-              </div>
-
-              <div>
-                <h1 className={`text-lg md:text-xl font-black text-white`}>
-                  About{" "}
-                  <span className="bg-gradient-to-r from-pink-400 via-rose-400 to-red-400 bg-clip-text text-transparent">
-                    PitchMint
-                  </span>
-                </h1>
-                <p className={`text-xs  text-gray-400 font-medium flex items-center gap-2 justify-center`}>
-                  <Sparkles className="w-3 h-3 md:w-4 md:h-4 text-pink-400" />
-                  Empowering entrepreneurs to turn ideas into reality with AI-powered validation
-                </p>
-              </div>
-            </div>
-          </div>
-        </motion.div>
-
-        {/* Our Story Card */}
-        <motion.div
-          className={`relative overflow-hidden rounded-2xl md:rounded-3xl p-2 md:p-3 mb-5 ${
-            'bg-gray-900/50 border border-gray-800/50'
-          } backdrop-blur-xl shadow-2xl`}
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.2 }}
-        >
-          <div className={`absolute -inset-1 bg-gradient-to-br from-pink-600/20 via-rose-600/10 to-red-600/20 opacity-50 blur-xl`} />
-          
-          <div className="relative max-w-4xl mx-auto text-center">
-            <h2 className={`text-md md:text-lg font-black mb-2 text-white`}>
-              Our Story
-            </h2>
-            <p className={`text-xs md:text-sm leading-relaxed mb-2 text-gray-300`}>
-              PitchMint was born from a simple observation: countless brilliant startup ideas fail not because they lack potential, but because founders lack access to professional validation and investor-ready materials.
-            </p>
-            <p className={`text-xs md:text-sm leading-relaxed mb-2 text-gray-300`}>
-              As entrepreneurs ourselves, we experienced the frustration of spending weeks creating pitch decks, conducting market research, and preparing for investor meetings. We knew there had to be a better way.
-            </p>
-            <p className={`text-xs md:text-sm leading-relaxed text-gray-300`}>
-              Today, PitchMint combines advanced AI technology with deep business expertise to give every entrepreneur access to the tools and insights that were once available only to well-funded startups with advisory teams.
-            </p>
-          </div>
-        </motion.div>
-
-        {/* Stats Grid */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 mb-5">
-          {stats.map((stat, index) => (
-            <motion.div
+    <LegalEditorialShell
+      eyebrow="Company"
+      title="About PitchMint"
+      subtitle="Empowering entrepreneurs to turn ideas into reality with AI-powered validation."
+      icon={<LegalCompassIcon className="w-6 h-6" />}
+      contentMaxWidthClass="max-w-5xl"
+      metaChips={
+        <span className="px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#7c3aed]/10 border border-[#7c3aed]/25 text-[#a78bfa]">
+          Built for Founders
+        </span>
+      }
+    >
+      <div className="space-y-6">
+        {/* KPI Strip */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5">
+          {STATS.map((stat) => (
+            <div
               key={stat.label}
-              className={`group relative overflow-hidden rounded-2xl md:rounded-3xl p-1 md:p-2 text-center ${
-                'bg-gray-900/50 border border-gray-800/50'
-              } backdrop-blur-xl hover:scale-105 transition-all duration-500 cursor-pointer`}
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.8, delay: 0.4 + index * 0.1 }}
-              whileHover={{ y: -10 }}
+              className="rounded-2xl bg-[#0a0a0a]/95 backdrop-blur-xl border border-white/10 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)] p-4 sm:p-5"
             >
-              <div className={`absolute inset-0 bg-gradient-to-br from-pink-500/10 to-rose-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500`}></div>
-              <div className={`absolute -inset-1 bg-gradient-to-br from-pink-500 to-rose-500 opacity-0 group-hover:opacity-20 blur-xl transition-opacity duration-500`} />
-
-              <div className="relative">
-                <div className={`text-lg md:text-xl font-black mb-1 bg-gradient-to-r from-pink-500 via-rose-500 to-red-500 bg-clip-text text-transparent`}>
-                  {stat.value}
-                </div>
-                <div className={`text-xs md:text-sm font-semibold text-gray-400`}>
-                  {stat.label}
-                </div>
+              <div className="text-2xl sm:text-[28px] font-bold tracking-tight text-white tabular-nums">
+                <NumberTicker value={stat.value} suffix={stat.suffix} />
               </div>
-            </motion.div>
+              <p className="text-[12px] font-medium text-gray-400 mt-1">{stat.label}</p>
+            </div>
           ))}
         </div>
 
-        {/* Our Values */}
-        <motion.div
-          className="mb-5"
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.8 }}
-        >
-          <div className="mb-4">
-            <h2 className={`text-lg md:text-lg font-black text-center mb-1 text-white`}>
-              Our Values
-            </h2>
-            <p className={`text-xs  text-center text-gray-400 font-medium`}>
-              What drives us every day
+        {/* Our Story */}
+        <LegalSectionCard id="our-story" number="01" title="Our Story" accent>
+          <div className="space-y-3 text-[13px] text-gray-300 leading-relaxed">
+            <p>
+              PitchMint was born from a simple observation: countless brilliant startup ideas fail
+              not because they lack potential, but because founders lack access to professional
+              validation and investor-ready materials.
+            </p>
+            <p>
+              As entrepreneurs ourselves, we experienced the frustration of spending weeks creating
+              pitch decks, conducting market research, and preparing for investor meetings. We knew
+              there had to be a better way.
+            </p>
+            <p>
+              Today, PitchMint combines advanced AI technology with deep business expertise to give
+              every entrepreneur access to the tools and insights that were once available only to
+              well-funded startups with advisory teams.
             </p>
           </div>
+        </LegalSectionCard>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {values.map((value, index) => (
-              <motion.div
+        {/* Our Values */}
+        <LegalSectionCard id="our-values" number="02" title="Our Values">
+          <p className="text-[12px] text-gray-400 mb-4 -mt-1">What drives us every day</p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {VALUES.map((value) => (
+              <div
                 key={value.title}
-                className={`group relative overflow-hidden rounded-2xl md:rounded-3xl p-3 ${
-                  'bg-gray-900/50 border border-gray-800/50'
-                } backdrop-blur-xl hover:scale-105 transition-all duration-500 cursor-pointer`}
-                initial={{ opacity: 0, x: index % 2 === 0 ? -30 : 30 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.8, delay: 1.0 + index * 0.1 }}
-                whileHover={{ y: -10 }}
+                className="rounded-xl bg-[#141414] border border-white/10 p-4 hover:border-white/20 transition-colors flex items-start gap-3.5"
               >
-                <div className={`absolute inset-0 bg-gradient-to-br ${value.bgGradient} opacity-0 group-hover:opacity-100 transition-opacity duration-500`}></div>
-                <div className={`absolute -inset-1 bg-gradient-to-br ${value.color} opacity-0 group-hover:opacity-20 blur-xl transition-opacity duration-500`} />
-
-                <div className="relative flex items-start gap-4">
-                  <div className={`w-6 sm:w-8 h-6 sm:h-8 rounded-2xl bg-gradient-to-br ${value.color} flex items-center justify-center shadow-xl group-hover:scale-110 group-hover:rotate-6 transition-all duration-500 flex-shrink-0`}>
-                    <value.icon className="w-3 sm:w-4 h-3 sm:h-4 text-white" />
-                  </div>
-                  <div className="flex-1">
-                    <h3 className={`text-sm md:text-md font-bold mb-1 text-white`}>
-                      {value.title}
-                    </h3>
-                    <p className={`text-xs  leading-relaxed text-gray-400`}>
-                      {value.description}
-                    </p>
-                  </div>
+                <div className="w-9 h-9 rounded-xl bg-[#0a0a0a] border border-white/10 flex items-center justify-center flex-shrink-0">
+                  <value.icon className="w-4 h-4 text-[#a78bfa]" aria-hidden="true" />
                 </div>
-              </motion.div>
+                <div className="min-w-0">
+                  <h3 className="text-[14px] font-semibold text-white mb-1">{value.title}</h3>
+                  <p className="text-[12px] text-gray-400 leading-relaxed">{value.description}</p>
+                </div>
+              </div>
             ))}
           </div>
-        </motion.div>
+        </LegalSectionCard>
 
-        {/* Join Our Mission CTA */}
-        <motion.div
-          className={`relative overflow-hidden rounded-2xl md:rounded-3xl p-2 md:p-3 text-center ${
-            'bg-gray-900/50 border border-gray-800/50'
-          } backdrop-blur-xl shadow-2xl`}
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 1.4 }}
-        >
-          <div className={`absolute -inset-1 bg-gradient-to-br from-cyan-600/20 via-blue-600/10 to-indigo-600/20 opacity-50 blur-xl`} />
-          
-          <div className="relative">
-            <div className="flex items-center justify-center gap-3 mb-2">
-              <div className={`w-8 h-8 rounded-xl bg-gradient-to-br from-cyan-600 to-blue-600 flex items-center justify-center shadow-xl shadow-cyan-500/50`}>
-                <Rocket className="w-4 h-4 text-white" />
-              </div>
-              <h2 className={`text-sm md:text-lg font-black text-white`}>
-                Join Our Mission
-              </h2>
-            </div>
-
-            <p className={`text-xs md:text-sm mb-4 max-w-2xl mx-auto text-gray-300`}>
-              Whether you're a first-time founder or a serial entrepreneur, we're here to support your journey from idea to launch.
-            </p>
-
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <motion.button
-                onClick={() => window.location.href = '/signup'}
-                className="px-6 md:px-8 py-1 sm:py-2 bg-gradient-to-r from-cyan-600 via-blue-600 to-indigo-600 text-white text-xs  font-bold rounded-xl shadow-lg hover:shadow-xl hover:shadow-cyan-500/50 transition-all duration-300 flex items-center justify-center gap-2"
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-              >
-                <Sparkles className="w-4 h-4" />
+        {/* Join Our Mission */}
+        <LegalCtaCard
+          title="Join Our Mission"
+          description="Whether you're a first-time founder or a serial entrepreneur, we're here to support your journey from idea to launch."
+          actions={
+            <>
+              <ShimmerLink to={ROUTES.AUTH.SIGNUP}>
+                <Sparkles className="w-3.5 h-3.5 text-[#a78bfa]" />
                 Start Validating Free
-              </motion.button>
-              <motion.button
-                onClick={() => window.location.href = '/contact'}
-                className={`px-6 md:px-8 py-1 sm:py-2 text-xs  font-bold rounded-xl border-2 transition-all duration-300 ${
-                  'border-gray-700 text-gray-300 hover:border-cyan-500 hover:text-cyan-400 hover:bg-cyan-500/10'
-                }`}
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-              >
+              </ShimmerLink>
+              <ShinyLink to={ROUTES.PUBLIC.CONTACT}>
+                <Rocket className="w-3.5 h-3.5 text-gray-300" />
                 Contact Us
-              </motion.button>
-            </div>
-          </div>
-        </motion.div>
+              </ShinyLink>
+            </>
+          }
+        />
       </div>
-    </div>
+    </LegalEditorialShell>
   );
 };
 

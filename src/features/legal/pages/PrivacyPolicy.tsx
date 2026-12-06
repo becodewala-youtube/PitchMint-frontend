@@ -1,229 +1,161 @@
+import { Shield, Eye, Database, Lock, UserCheck, Globe } from 'lucide-react';
+import { ROUTES } from '@/app/router/routes.config';
+import LegalEditorialShell, { type LegalTocItem } from '../components/LegalEditorialShell';
+import { LegalShieldIcon } from '../components/LegalIcons';
+import {
+  LegalBulletList,
+  LegalCtaCard,
+  LegalSectionCard,
+  ShimmerLink,
+} from '../components/LegalPrimitives';
 
-import { motion } from 'framer-motion';
-import PageBackground from '@/shared/components/ui/PageBackground';
-import { Shield, Eye, Lock, Database, UserCheck, Globe, Sparkles, CheckCircle2 } from 'lucide-react';
+const PRIVACY_SECTIONS = [
+  {
+    id: 'information-we-collect',
+    number: '01',
+    icon: Eye,
+    tocLabel: 'Data Collection',
+    title: 'Information We Collect',
+    content: [
+      'Personal Information: Name, email address, profile picture when you create an account',
+      'Startup Ideas: The business ideas you submit for validation and analysis',
+      'Usage Data: How you interact with our platform, features used, and session information',
+      "Payment Information: Billing details processed securely through Razorpay (we don't store card details)",
+      'Communication Data: Messages, comments, and collaboration data in pitch decks',
+    ],
+  },
+  {
+    id: 'how-we-use',
+    number: '02',
+    icon: Database,
+    tocLabel: 'Usage & Processing',
+    title: 'How We Use Your Information',
+    content: [
+      'Provide AI-powered startup validation and analysis services',
+      'Generate personalized pitch decks, business model canvases, and market research',
+      'Process payments and manage your credit balance',
+      'Send important account notifications and service updates',
+      'Improve our AI models and platform functionality',
+      'Provide customer support and respond to your inquiries',
+    ],
+  },
+  {
+    id: 'data-security',
+    number: '03',
+    icon: Lock,
+    tocLabel: 'Security & Encryption',
+    title: 'Data Security',
+    content: [
+      'All data is encrypted in transit using SSL/TLS protocols',
+      'Database encryption at rest for sensitive information',
+      'Regular security audits and vulnerability assessments',
+      'Secure authentication using JWT tokens with expiration',
+      'Payment processing through PCI-compliant Razorpay gateway',
+      'Access controls and monitoring for all data operations',
+    ],
+  },
+  {
+    id: 'your-rights',
+    number: '04',
+    icon: UserCheck,
+    tocLabel: 'Privacy Rights',
+    title: 'Your Rights',
+    content: [
+      'Access: Request a copy of your personal data',
+      'Correction: Update or correct inaccurate information',
+      'Deletion: Request deletion of your account and associated data',
+      'Portability: Export your startup ideas and analysis data',
+      'Opt-out: Unsubscribe from marketing communications',
+      'Complaint: Contact us about privacy concerns',
+    ],
+  },
+  {
+    id: 'data-sharing',
+    number: '05',
+    icon: Globe,
+    tocLabel: 'Third-Party Sharing',
+    title: 'Data Sharing',
+    content: [
+      'We do not sell your personal information to third parties',
+      "AI analysis is processed using Google's Gemini API (subject to Google's privacy policy)",
+      "Payment processing through Razorpay (subject to Razorpay's privacy policy)",
+      'Anonymous usage analytics to improve our services',
+      'Legal compliance when required by law or regulation',
+      'Business transfers only with equivalent privacy protections',
+    ],
+  },
+] as const;
+
+const TOC_ITEMS: LegalTocItem[] = [
+  { id: 'overview', number: '00', label: 'Overview' },
+  ...PRIVACY_SECTIONS.map(({ id, number, tocLabel }) => ({ id, number, label: tocLabel })),
+];
 
 const PrivacyPolicy = () => {
-
-  const sections = [
-    {
-      icon: Eye,
-      title: "Information We Collect",
-      gradient: "from-blue-600 to-cyan-500",
-      bgGradient: "from-blue-500/10 to-cyan-500/10",
-      content: [
-        "Personal Information: Name, email address, profile picture when you create an account",
-        "Startup Ideas: The business ideas you submit for validation and analysis",
-        "Usage Data: How you interact with our platform, features used, and session information",
-        "Payment Information: Billing details processed securely through Razorpay (we don't store card details)",
-        "Communication Data: Messages, comments, and collaboration data in pitch decks"
-      ]
-    },
-    {
-      icon: Database,
-      title: "How We Use Your Information",
-      gradient: "from-emerald-600 to-teal-500",
-      bgGradient: "from-emerald-500/10 to-teal-500/10",
-      content: [
-        "Provide AI-powered startup validation and analysis services",
-        "Generate personalized pitch decks, business model canvases, and market research",
-        "Process payments and manage your credit balance",
-        "Send important account notifications and service updates",
-        "Improve our AI models and platform functionality",
-        "Provide customer support and respond to your inquiries"
-      ]
-    },
-    {
-      icon: Lock,
-      title: "Data Security",
-      gradient: "from-purple-600 to-fuchsia-500",
-      bgGradient: "from-purple-500/10 to-fuchsia-500/10",
-      content: [
-        "All data is encrypted in transit using SSL/TLS protocols",
-        "Database encryption at rest for sensitive information",
-        "Regular security audits and vulnerability assessments",
-        "Secure authentication using JWT tokens with expiration",
-        "Payment processing through PCI-compliant Razorpay gateway",
-        "Access controls and monitoring for all data operations"
-      ]
-    },
-    {
-      icon: UserCheck,
-      title: "Your Rights",
-      gradient: "from-amber-600 to-orange-500",
-      bgGradient: "from-amber-500/10 to-orange-500/10",
-      content: [
-        "Access: Request a copy of your personal data",
-        "Correction: Update or correct inaccurate information",
-        "Deletion: Request deletion of your account and associated data",
-        "Portability: Export your startup ideas and analysis data",
-        "Opt-out: Unsubscribe from marketing communications",
-        "Complaint: Contact us about privacy concerns"
-      ]
-    },
-    {
-      icon: Globe,
-      title: "Data Sharing",
-      gradient: "from-indigo-600 to-violet-500",
-      bgGradient: "from-indigo-500/10 to-violet-500/10",
-      content: [
-        "We do not sell your personal information to third parties",
-        "AI analysis is processed using Google's Gemini API (subject to Google's privacy policy)",
-        "Payment processing through Razorpay (subject to Razorpay's privacy policy)",
-        "Anonymous usage analytics to improve our services",
-        "Legal compliance when required by law or regulation",
-        "Business transfers only with equivalent privacy protections"
-      ]
-    }
-  ];
+  const updatedLabel = new Date().toLocaleDateString('en-US', {
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric',
+  });
 
   return (
-    <div className={`min-h-screen relative overflow-hidden bg-[#0a0118]`}>
-      <PageBackground theme="violet" />
+    <LegalEditorialShell
+      eyebrow="Legal & Compliance"
+      title="Privacy Policy"
+      subtitle="How we protect and handle your data across PitchMint's AI-powered startup validation platform."
+      icon={<LegalShieldIcon className="w-6 h-6" />}
+      showPolicySwitcher
+      activePolicyPath={ROUTES.PUBLIC.PRIVACY}
+      tocItems={TOC_ITEMS}
+      metaChips={
+        <>
+          <span className="px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#141414] border border-white/10 text-gray-300">
+            Last updated: {updatedLabel}
+          </span>
+          <span className="px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#7c3aed]/10 border border-[#7c3aed]/25 text-[#a78bfa]">
+            {PRIVACY_SECTIONS.length} Sections
+          </span>
+        </>
+      }
+    >
+      <LegalSectionCard
+        id="overview"
+        number="00"
+        title="Our Commitment to Your Privacy"
+        icon={Shield}
+        accent
+      >
+        <p className="text-[13px] text-gray-300 leading-relaxed">
+          At PitchMint, we are committed to protecting your privacy and ensuring the security of
+          your personal information. This Privacy Policy explains how we collect, use, and
+          safeguard your data when you use our AI-powered startup validation platform. By using
+          PitchMint, you agree to the practices described in this policy.
+        </p>
+      </LegalSectionCard>
 
-      <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        {/* Enhanced Header */}
-        <motion.div 
-          className="mb-6"
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
+      {PRIVACY_SECTIONS.map((section) => (
+        <LegalSectionCard
+          key={section.id}
+          id={section.id}
+          number={section.number}
+          title={section.title}
+          icon={section.icon}
         >
-          <div className="text-center">
-            <div className="flex items-center justify-center gap-3 mb-2">
-              <div className={`w-8 h-8 rounded-2xl bg-gradient-to-br from-blue-600 to-cyan-500 flex items-center justify-center shadow-2xl shadow-blue-500/50`}>
-                <Shield className="w-4 h-4 text-white" />
-              </div>
-              <div>
-                <h1 className={`text-lg md:text-xl font-black text-white`}>
-                  Privacy{" "}
-                  <span className="bg-gradient-to-r from-blue-400 via-cyan-400 to-teal-400 bg-clip-text text-transparent">
-                    Policy
-                  </span>
-                </h1>
-              </div>
-            </div>
-            <p className={`text-xs text-gray-400 font-medium flex items-center justify-center gap-2`}>
-              <Sparkles className="w-4 h-4 text-blue-400" />
-              How we protect and handle your data
-            </p>
-            <p className={`text-xs mt-2 text-gray-500`}>
-              Last updated: {new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
-            </p>
-          </div>
-        </motion.div>
+          <LegalBulletList items={[...section.content]} />
+        </LegalSectionCard>
+      ))}
 
-        {/* Introduction */}
-        <motion.div 
-          className={`relative overflow-hidden rounded-3xl p-3 mb-5 ${
-            'bg-gray-900/50 border border-gray-800/50'
-          } backdrop-blur-xl`}
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.2 }}
-        >
-          <div className="absolute inset-0 bg-gradient-to-br from-blue-500/10 via-cyan-500/10 to-teal-500/10 opacity-50"></div>
-          <div className="relative">
-            <div className="flex items-start gap-3 mb-1">
-              <div className={`w-6 h-6 rounded-xl bg-gradient-to-br from-blue-600 to-cyan-500 flex items-center justify-center flex-shrink-0 shadow-lg`}>
-                <Shield className="w-3 h-3 text-white" />
-              </div>
-              <div className='mt-1'>
-                <h2 className={`text-xs sm:text-sm font-bold mb-2 text-blue-400`}>
-                  Our Commitment to Your Privacy
-                </h2>
-              </div>
-            </div>
-            <p className={`text-xs leading-relaxed text-justify text-gray-300`}>
-              At PitchMint, we are committed to protecting your privacy and ensuring the security of your personal information. 
-              This Privacy Policy explains how we collect, use, and safeguard your data when you use our AI-powered startup 
-              validation platform. By using PitchMint, you agree to the practices described in this policy.
-            </p>
-          </div>
-        </motion.div>
-
-        {/* Sections */}
-        <div className="space-y-4">
-          {sections.map((section, index) => (
-            <motion.div
-              key={section.title}
-              className={`group relative overflow-hidden rounded-3xl p-3 ${
-                'bg-gray-900/50 border border-gray-800/50'
-              } backdrop-blur-xl hover:scale-[1.01] transition-all duration-500`}
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.3 + index * 0.1 }}
-              whileHover={{ y: -5 }}
-            >
-              {/* Gradient Background on Hover */}
-              <div className={`absolute inset-0 bg-gradient-to-br ${section.bgGradient} opacity-0 group-hover:opacity-100 transition-opacity duration-500`}></div>
-
-              {/* Glow Effect */}
-              <div className={`absolute -inset-1 bg-gradient-to-br ${section.gradient} opacity-0 group-hover:opacity-20 blur-xl transition-opacity duration-500`} />
-
-              <div className="relative">
-                {/* Section Header */}
-                <div className="flex items-center gap-3 mb-3">
-                  <div className={`w-6 h-6 rounded-xl bg-gradient-to-br ${section.gradient} flex items-center justify-center shadow-xl group-hover:scale-110 group-hover:rotate-6 transition-all duration-500`}>
-                    <section.icon className="w-3 h-3 text-white" />
-                  </div>
-                  <h2 className={`text-sm font-bold text-white`}>
-                    {section.title}
-                  </h2>
-                </div>
-
-                {/* Content List */}
-                <ul className="space-y-3">
-                  {section.content.map((item, i) => (
-                    <motion.li 
-                      key={i} 
-                      className="flex items-start gap-3"
-                      initial={{ opacity: 0, x: -20 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ duration: 0.5, delay: 0.4 + index * 0.1 + i * 0.05 }}
-                    >
-                      <div className={`w-5 h-5 rounded-lg bg-gradient-to-br ${section.gradient} flex items-center justify-center flex-shrink-0 mt-0.5 shadow-lg`}>
-                        <CheckCircle2 className="w-3 h-3 text-white" />
-                      </div>
-                      <span className={`text-xs leading-relaxed text-gray-300`}>
-                        {item}
-                      </span>
-                    </motion.li>
-                  ))}
-                </ul>
-              </div>
-            </motion.div>
-          ))}
-        </div>
-
-        {/* Contact Footer */}
-        <motion.div 
-          className={`relative overflow-hidden rounded-3xl p-3 mt-8 ${
-            'bg-gray-900/50 border border-gray-800/50'
-          } backdrop-blur-xl text-center`}
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.8 }}
-        >
-          <div className="absolute inset-0 bg-gradient-to-br from-violet-500/10 via-purple-500/10 to-fuchsia-500/10 opacity-50"></div>
-          <div className="relative">
-            <h3 className={`text-sm sm:text-md font-bold mb-1 text-white`}>
-              Questions About Privacy?
-            </h3>
-            <p className={`text-xs mb-4 text-gray-400`}>
-              If you have any questions or concerns about our privacy practices, please contact us.
-            </p>
-            <a
-              href="mailto:privacy@pitchmint.com"
-              className="inline-flex items-center px-6 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-blue-600 via-cyan-600 to-teal-600 hover:shadow-xl hover:shadow-blue-500/50 transition-all duration-300 hover:scale-105 shadow-lg"
-            >
-              <Shield className="w-4 h-4 mr-2" />
-              Contact Privacy Team
-            </a>
-          </div>
-        </motion.div>
-      </div>
-    </div>
+      <LegalCtaCard
+        title="Questions About Privacy?"
+        description="If you have any questions or concerns about our privacy practices, reach out to our privacy team."
+        actions={
+          <ShimmerLink href="mailto:privacy@pitchmint.com">
+            <Shield className="w-3.5 h-3.5 text-[#a78bfa]" />
+            Contact Privacy Team
+          </ShimmerLink>
+        }
+      />
+    </LegalEditorialShell>
   );
 };
 

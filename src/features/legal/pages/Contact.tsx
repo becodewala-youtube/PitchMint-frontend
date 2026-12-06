@@ -1,10 +1,22 @@
-import { useState } from 'react';
-import PageBackground from '@/shared/components/ui/PageBackground';
-import BackButton from '@/shared/components/ui/BackButton';
-
-import { motion } from 'framer-motion';
-import { Mail, Send, MessageSquare, Sparkles, CheckCircle2, ArrowRight } from 'lucide-react';
+import { useState, type ChangeEvent, type FormEvent } from 'react';
 import emailjs from '@emailjs/browser';
+import { ArrowRight, CheckCircle2, Clock, HelpCircle, Mail, MessageSquare, RotateCcw, Send } from 'lucide-react';
+import { ROUTES } from '@/app/router/routes.config';
+import ShimmerButton from '@/shared/components/ui/ShimmerButton';
+import LegalEditorialShell from '../components/LegalEditorialShell';
+import { LegalMailIcon } from '../components/LegalIcons';
+import { ShinyLink } from '../components/LegalPrimitives';
+
+const CATEGORIES = [
+  { value: 'general', label: 'General Support' },
+  { value: 'technical', label: 'Technical Issue' },
+  { value: 'billing', label: 'Billing & Credits' },
+  { value: 'feature', label: 'Feature Request' },
+  { value: 'business', label: 'Business Inquiry' },
+] as const;
+
+const INPUT_CLASSES =
+  'w-full px-3.5 py-2.5 rounded-xl text-[13px] bg-[#141414] border border-white/10 text-white placeholder-gray-500 outline-none transition-colors focus:border-[#7c3aed] focus:ring-1 focus:ring-[#7c3aed]';
 
 const Contact = () => {
   const [formData, setFormData] = useState({
@@ -12,47 +24,31 @@ const Contact = () => {
     email: '',
     subject: '',
     message: '',
-    category: 'general'
+    category: 'general',
   });
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
 
-  const categories = [
-    { value: 'general', label: 'General Support' },
-    { value: 'technical', label: 'Technical Issue' },
-    { value: 'billing', label: 'Billing & Credits' },
-    { value: 'feature', label: 'Feature Request' },
-    { value: 'business', label: 'Business Inquiry' }
-  ];
-
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setLoading(true);
-    
+
     try {
-      // EmailJS configuration
       const serviceId = import.meta.env.VITE_EMAILJS_SERVICE_ID;
       const templateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
-      const publicKey = import.meta.env.VITE_EMAIL_PUBLIC_KEY; 
-      
-      // Prepare template parameters
+      const publicKey = import.meta.env.VITE_EMAIL_PUBLIC_KEY;
+
       const templateParams = {
         from_name: formData.name,
         from_email: formData.email,
         subject: formData.subject,
-        category: categories.find(cat => cat.value === formData.category)?.label,
+        category: CATEGORIES.find((cat) => cat.value === formData.category)?.label,
         message: formData.message,
-        to_email: import.meta.env.VITE_EMAILJS_EMAILID
+        to_email: import.meta.env.VITE_EMAILJS_EMAILID,
       };
-      
-      // Send email using EmailJS
-      await emailjs.send(
-        serviceId,
-        templateId,
-        templateParams,
-        publicKey
-      );
-      
+
+      await emailjs.send(serviceId, templateId, templateParams, publicKey);
+
       setLoading(false);
       setSuccess(true);
       setFormData({
@@ -60,234 +56,232 @@ const Contact = () => {
         email: '',
         subject: '',
         message: '',
-        category: 'general'
+        category: 'general',
       });
-      
-      // Hide success message after 5 seconds
+
       setTimeout(() => {
         setSuccess(false);
       }, 5000);
-    } catch (error) { if (import.meta.env.DEV) console.error('Failed to send email:', error);
+    } catch (error) {
+      if (import.meta.env.DEV) console.error('Failed to send email:', error);
       setLoading(false);
       alert('Failed to send message. Please try again or contact us directly at antik8795@gmail.com');
     }
   };
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-    setFormData(prev => ({
+  const handleChange = (
+    e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
+  ) => {
+    setFormData((prev) => ({
       ...prev,
-      [e.target.name]: e.target.value
+      [e.target.name]: e.target.value,
     }));
   };
 
   return (
-    <div className={`min-h-screen relative overflow-hidden bg-[#0a0118]`}>
-      <PageBackground theme="violet" />
-
-      <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <BackButton fallbackUrl="/dashboard" />
-
-        {/* Enhanced Header */}
-        <motion.div
-          className="mb-6"
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1 }}
-        >
-          <div className="flex justify-center mb-4">
-            <div className="flex items-center gap-4 text-center">
-              <div
-                className={`hidden md:flex md:w-8 md:h-8 w-6 h-6 rounded-2xl bg-gradient-to-br from-cyan-600 via-blue-600 to-indigo-600 items-center justify-center shadow-2xl ${
-                  'shadow-cyan-500/50'
-                }`}
-              >
-                <Mail className="md:w-4 md:h-4 w-4 h-4 text-white" />
+    <LegalEditorialShell
+      eyebrow="Support Studio"
+      title="Contact Us"
+      subtitle="We're here to help you succeed with your startup. Send a note about credits, AI validation, or technical issues."
+      icon={<LegalMailIcon className="w-6 h-6" />}
+      backFallbackUrl={ROUTES.PROTECTED.DASHBOARD}
+      contentMaxWidthClass="max-w-5xl"
+      rightUtility={
+        <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+          24-48h Response SLA
+        </span>
+      }
+    >
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Left: Direct Channels & Quick Links */}
+        <aside className="lg:col-span-5 space-y-4">
+          <div className="rounded-2xl bg-[#0a0a0a]/95 backdrop-blur-xl border border-white/10 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)] p-5 sm:p-6">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-gray-400 mb-3">
+              Direct Channels
+            </p>
+            <div className="space-y-3">
+              <div className="rounded-xl bg-[#141414] border border-white/10 p-4">
+                <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-gray-400 mb-1">
+                  <Mail className="w-3.5 h-3.5 text-[#a78bfa]" aria-hidden="true" />
+                  Direct Email
+                </div>
+                <a
+                  href="mailto:antik8795@gmail.com"
+                  className="text-[13px] font-semibold text-[#a78bfa] hover:text-white transition-colors break-all"
+                >
+                  antik8795@gmail.com
+                </a>
               </div>
 
-              <div>
-                <h1 className={`text-lg md:text-xl font-black text-white`}>
-                  Contact{" "}
-                  <span className="bg-gradient-to-r from-cyan-400 via-blue-400 to-indigo-400 bg-clip-text text-transparent">
-                    Us
-                  </span>
-                </h1>
-                <p className={`text-xs text-gray-400 font-medium flex items-center gap-2 justify-center`}>
-                  <Sparkles className="w-3 h-3 md:w-4 md:h-4 text-cyan-400" />
-                  We're here to help you succeed with your startup
+              <div className="rounded-xl bg-[#141414] border border-white/10 p-4">
+                <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-gray-400 mb-1">
+                  <Clock className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
+                  Typical Response
+                </div>
+                <p className="text-[13px] font-medium text-white">Within 24-48 hours</p>
+                <p className="text-[12px] text-gray-400 mt-0.5">
+                  Urgent billing or delivery issues are prioritized.
                 </p>
               </div>
             </div>
-          </div>
-        </motion.div>
 
-        {/* Contact Form */}
-        <motion.div
-          className={`relative overflow-hidden rounded-2xl md:rounded-3xl p-4 md:p-5 ${
-            'bg-gray-900/50 border border-gray-800/50'
-          } backdrop-blur-xl shadow-2xl`}
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.2 }}
-        >
-          <div className={`absolute -inset-1 bg-gradient-to-br from-cyan-600/20 via-blue-600/10 to-indigo-600/20 opacity-50 blur-xl`} />
-          
-          <div className="relative">
-            <div className="flex items-center gap-3 mb-6">
-              <div className={`w-8 h-8 rounded-xl bg-gradient-to-br from-cyan-600 to-blue-600 flex items-center justify-center shadow-xl shadow-cyan-500/50`}>
-                <MessageSquare className="w-4 h-4 text-white" />
-              </div>
-              <h2 className={`text-sm md:text-md font-black text-white`}>
-                Send us a Message
-              </h2>
+            <div className="mt-5 pt-4 border-t border-white/5 flex flex-wrap gap-2.5">
+              <ShinyLink to={ROUTES.PUBLIC.HELP}>
+                <HelpCircle className="w-3.5 h-3.5 text-[#a78bfa]" />
+                Help Center
+              </ShinyLink>
+              <ShinyLink to={ROUTES.PUBLIC.REFUND}>
+                <RotateCcw className="w-3.5 h-3.5 text-emerald-400" />
+                Refund Policy
+              </ShinyLink>
             </div>
-            
-            {success && (
-              <motion.div 
-                className={`mb-4 p-4 rounded-xl border ${
-                  'bg-emerald-900/20 border-emerald-500/50 text-emerald-300'
-                }`}
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-              >
-                <div className="flex items-center gap-2">
-                  <CheckCircle2 className="h-5 w-5" />
-                  <span className="font-semibold">Message sent successfully! We'll get back to you soon.</span>
-                </div>
-              </motion.div>
-            )}
+          </div>
+        </aside>
 
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                  <label className={`block text-xs font-bold mb-3 text-white`}>
-                    Name
-                  </label>
-                  <input
-                    type="text"
-                    name="name"
-                    value={formData.name}
-                    onChange={handleChange}
-                    required
-                    className={`w-full px-4 py-2 rounded-xl text-xs outline-none transition-all duration-300 ${
-                      'bg-gray-800/50 border border-gray-700 text-white placeholder-gray-500 focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20'
-                    }`}
-                    placeholder="Your full name"
-                  />
-                </div>
-                <div>
-                  <label className={`block text-xs font-bold mb-3 text-white`}>
-                    Email
-                  </label>
-                  <input
-                    type="email"
-                    name="email"
-                    value={formData.email}
-                    onChange={handleChange}
-                    required
-                    className={`w-full px-4 py-2 rounded-xl text-xs outline-none transition-all duration-300 ${
-                      'bg-gray-800/50 border border-gray-700 text-white placeholder-gray-500 focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20'
-                    }`}
-                    placeholder="your@email.com"
-                  />
-                </div>
-              </div>
+        {/* Right: Contact Form */}
+        <section className="lg:col-span-7 rounded-2xl bg-[#0a0a0a]/95 backdrop-blur-xl border border-white/10 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)] p-5 sm:p-6">
+          <div className="flex items-center gap-3 mb-5">
+            <div className="w-8 h-8 rounded-xl bg-[#141414] border border-white/10 flex items-center justify-center">
+              <MessageSquare className="w-4 h-4 text-[#a78bfa]" aria-hidden="true" />
+            </div>
+            <h2 className="text-[17px] sm:text-[19px] font-semibold tracking-tight text-white">
+              Send us a Message
+            </h2>
+          </div>
 
+          {success && (
+            <div className="mb-5 p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 text-[13px] flex items-center gap-2.5">
+              <CheckCircle2 className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
+              <span className="font-medium">
+                Message sent successfully! We&apos;ll get back to you soon.
+              </span>
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className={`block text-xs font-bold mb-3 text-white`}>
-                  Category
-                </label>
-                <select
-                  name="category"
-                  value={formData.category}
-                  onChange={handleChange}
-                  className={`w-full px-4 py-2 rounded-xl text-xs outline-none transition-all duration-300 ${
-                    'bg-gray-800/50 border border-gray-700 text-white focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20'
-                  }`}
+                <label
+                  htmlFor="contact-name"
+                  className="block text-[11px] font-semibold uppercase tracking-wider text-gray-400 mb-1.5"
                 >
-                  {categories.map((cat) => (
-                    <option key={cat.value} value={cat.value}>
-                      {cat.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className={`block text-xs font-bold mb-3 text-white`}>
-                  Subject
+                  Name
                 </label>
                 <input
+                  id="contact-name"
                   type="text"
-                  name="subject"
-                  value={formData.subject}
+                  name="name"
+                  value={formData.name}
                   onChange={handleChange}
                   required
-                  className={`w-full px-4 py-2 rounded-xl text-xs outline-none transition-all duration-300 ${
-                    'bg-gray-800/50 border border-gray-700 text-white placeholder-gray-500 focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20'
-                  }`}
-                  placeholder="Brief description of your inquiry"
+                  className={INPUT_CLASSES}
+                  placeholder="Your full name"
                 />
               </div>
-
               <div>
-                <label className={`block text-xs font-bold mb-3 text-white`}>
-                  Message
+                <label
+                  htmlFor="contact-email"
+                  className="block text-[11px] font-semibold uppercase tracking-wider text-gray-400 mb-1.5"
+                >
+                  Email
                 </label>
-                <textarea
-                  name="message"
-                  value={formData.message}
+                <input
+                  id="contact-email"
+                  type="email"
+                  name="email"
+                  value={formData.email}
                   onChange={handleChange}
                   required
-                  rows={6}
-                  className={`w-full px-4 py-2 rounded-xl text-xs outline-none transition-all duration-300 ${
-                    'bg-gray-800/50 border border-gray-700 text-white placeholder-gray-500 focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20'
-                  }`}
-                  placeholder="Please provide details about your inquiry..."
+                  className={INPUT_CLASSES}
+                  placeholder="your@email.com"
                 />
               </div>
+            </div>
 
-              <motion.button
-                type="submit"
-                disabled={loading}
-                className={`w-full px-6 py-1 sm:py-2 bg-gradient-to-r from-cyan-600 via-blue-600 to-indigo-600 text-white text-xs font-bold rounded-xl shadow-lg hover:shadow-xl hover:shadow-cyan-500/50 transition-all duration-300 flex items-center justify-center gap-3 ${
-                  loading ? 'opacity-50 cursor-not-allowed' : 'hover:scale-105'
-                }`}
-                whileHover={!loading ? { scale: 1.02 } : {}}
-                whileTap={!loading ? { scale: 0.98 } : {}}
+            <div>
+              <label
+                htmlFor="contact-category"
+                className="block text-[11px] font-semibold uppercase tracking-wider text-gray-400 mb-1.5"
               >
-                {loading ? (
-                  <>
-                    <div className="w-5 h-5 border-3 border-white border-t-transparent rounded-full animate-spin" />
-                    Sending...
-                  </>
-                ) : (
-                  <>
-                    <Send className="w-4 h-4" />
-                    Send Message
-                    <ArrowRight className="w-4 h-4" />
-                  </>
-                )}
-              </motion.button>
-            </form>
-          </div>
-        </motion.div>
+                Category
+              </label>
+              <select
+                id="contact-category"
+                name="category"
+                value={formData.category}
+                onChange={handleChange}
+                className={INPUT_CLASSES}
+              >
+                {CATEGORIES.map((cat) => (
+                  <option key={cat.value} value={cat.value} className="bg-[#141414] text-white">
+                    {cat.label}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-        {/* Additional Info */}
-        <motion.div
-          className="mt-6 text-center"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.4 }}
-        >
-          <p className={`text-xs text-gray-400`}>
-            We typically respond within 24-48 hours. For urgent matters, please email us directly at{' '}
-            <a href="mailto:antik8795@gmail.com" className="text-cyan-400 hover:text-cyan-300 font-semibold transition-colors">
-              antik8795@gmail.com
-            </a>
-          </p>
-        </motion.div>
+            <div>
+              <label
+                htmlFor="contact-subject"
+                className="block text-[11px] font-semibold uppercase tracking-wider text-gray-400 mb-1.5"
+              >
+                Subject
+              </label>
+              <input
+                id="contact-subject"
+                type="text"
+                name="subject"
+                value={formData.subject}
+                onChange={handleChange}
+                required
+                className={INPUT_CLASSES}
+                placeholder="Brief description of your inquiry"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="contact-message"
+                className="block text-[11px] font-semibold uppercase tracking-wider text-gray-400 mb-1.5"
+              >
+                Message
+              </label>
+              <textarea
+                id="contact-message"
+                name="message"
+                value={formData.message}
+                onChange={handleChange}
+                required
+                rows={5}
+                className={INPUT_CLASSES}
+                placeholder="Please provide details about your inquiry..."
+              />
+            </div>
+
+            <ShimmerButton
+              type="submit"
+              disabled={loading}
+              className="w-full"
+              innerClassName="w-full justify-center py-2.5"
+            >
+              {loading ? (
+                <>
+                  <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  Sending...
+                </>
+              ) : (
+                <>
+                  <Send className="w-3.5 h-3.5 text-[#a78bfa]" />
+                  Send Message
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </>
+              )}
+            </ShimmerButton>
+          </form>
+        </section>
       </div>
-    </div>
+    </LegalEditorialShell>
   );
 };
 
