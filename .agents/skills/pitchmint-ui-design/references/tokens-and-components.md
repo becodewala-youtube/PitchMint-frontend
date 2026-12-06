@@ -31,7 +31,7 @@
 
 ## 4. Button Hierarchy
 
-1. **Primary AI / Hero CTA**: `<ShimmerButton>` (`#0e0e14` obsidian core, `1px` perimeter track, `280deg–350deg` violet-to-white shimmer, `rounded-full`).
+1. **Primary AI / Hero CTA**: `<ShimmerButton>` (`#0e0e14` obsidian core, `1px` perimeter track, `280deg–350deg` violet-to-white shimmer + restrained diagonal light sweep, `rounded-full`).
 2. **Secondary / Pro CTA**: `<ShinyButton>` (obsidian surface, diagonal light sweep, `border-white/10 hover:border-[#7c3aed]/40`).
 3. **Ghost / Surface Action**: `.btn-secondary` (`bg-[#141414] hover:bg-white/[0.08] text-gray-200 border border-white/10 rounded-xl`).
 4. **Destructive Action**: `bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 rounded-xl`.

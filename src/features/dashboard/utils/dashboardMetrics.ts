@@ -15,7 +15,7 @@ export interface IdeaDeliverables {
   completedCount: number;
 }
 
-export interface RecommendedAction {
+interface RecommendedAction {
   idea: Idea;
   missingType: 'deck' | 'canvas' | 'competitors' | 'arena';
   label: string;

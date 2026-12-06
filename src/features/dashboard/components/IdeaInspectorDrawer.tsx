@@ -24,7 +24,7 @@ interface IdeaInspectorDrawerProps {
   onClose: () => void;
 }
 
-export const IdeaInspectorDrawer = ({ idea, onClose }: IdeaInspectorDrawerProps) => {
+const IdeaInspectorDrawer = ({ idea, onClose }: IdeaInspectorDrawerProps) => {
   const navigate = useNavigate();
 
   useEffect(() => {

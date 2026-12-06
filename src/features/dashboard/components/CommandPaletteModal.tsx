@@ -23,7 +23,7 @@ interface CommandPaletteModalProps {
   onOpenUpgrade: () => void;
 }
 
-export const CommandPaletteModal = ({
+const CommandPaletteModal = ({
   isOpen,
   onClose,
   ideas,

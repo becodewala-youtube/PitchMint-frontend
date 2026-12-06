@@ -1,6 +1,6 @@
 import React, { CSSProperties } from 'react';
 
-export interface ShimmerButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+interface ShimmerButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   shimmerColor?: string;
   shimmerAccent?: string;
   shimmerSize?: string;
@@ -17,7 +17,7 @@ export interface ShimmerButtonProps extends React.ButtonHTMLAttributes<HTMLButto
  * a 1px perimeter ring track with an orbiting conic beam (280deg -> 325deg -> 350deg)
  * framing a dark obsidian inner pill with a subtle bottom violet sheen.
  */
-export const ShimmerButton = React.forwardRef<HTMLButtonElement, ShimmerButtonProps>(
+const ShimmerButton = React.forwardRef<HTMLButtonElement, ShimmerButtonProps>(
   (
     {
       shimmerColor = '#ffffff',

@@ -27,7 +27,7 @@ interface ValidationPipelineProps {
 
 type PipelineFilter = 'all' | 'top' | 'gaps';
 
-export const ValidationPipeline = ({
+const ValidationPipeline = ({
   ideas,
   selectedIdeaId,
   onInspectIdea,

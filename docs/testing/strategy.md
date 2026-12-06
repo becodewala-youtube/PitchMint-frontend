@@ -11,10 +11,10 @@
 - Tests for reusable layout, navigation, and UI primitives.
 - Ensures core shared infrastructure remains stable.
 
-### 3. End-to-End (E2E) Tests (`tests/e2e/`)
-- High-level browser and workflow scenarios.
-- Organized by critical user paths:
-  - `tests/e2e/auth/`: Signin, signup, password reset journeys.
-  - `tests/e2e/ideas/`: Idea submission and validation flow.
-  - `tests/e2e/payments/`: Razorpay credit checkout and verification.
-  - `tests/e2e/user-journeys/`: Full startup lifecycle journeys.
+### 3. End-to-End (E2E) Tests (`e2e/`)
+- High-level Playwright browser and workflow scenarios executed via `npm run test:e2e`.
+- Organized under `e2e/tests/`:
+  - Authentication & onboarding flows
+  - Idea submission & validation flows
+  - Razorpay credit checkout and verification
+  - Critical startup workspace journeys

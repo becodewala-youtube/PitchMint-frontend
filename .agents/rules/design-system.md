@@ -8,7 +8,7 @@ description: PitchMint Design System & Styling Guidelines
 Use this guide whenever you are asked to design, redesign, or style a page (like `/dashboard`) in this application. The goal is to ensure visual consistency with the new Landing Page and unified Auth pages.
 
 ## 1. Core Principles
-- **DRY (Don't Repeat Yourself)**: Reuse shared UI primitives (`ShimmerButton`, `ShinyButton`, `BorderBeam`, `NumberTicker` in `src/shared/components/ui/`) and utility classes (`.btn-primary`, `.btn-secondary`) rather than duplicating complex Tailwind strings.
+- **DRY (Don't Repeat Yourself)**: Reuse shared UI primitives (`ShimmerButton`, `ShinyButton`, `NumberTicker` in `src/shared/components/ui/`, plus realistic multi-tone SVGs in `src/features/dashboard/components/DashboardIcons.tsx`) and utility classes (`.btn-primary`, `.btn-secondary`) rather than duplicating complex Tailwind strings.
 - **No Unrequested Functional Breaking Changes**: Preserve existing Redux state contracts, routes (`ROUTES`), and test selectors unless explicitly asked.
 - **Obsidian Glassmorphism & Depth**: Use `#000000` canvas + subtle 20×20 dot-grid + `#0a0a0a` / `#141414` layered surfaces, `border-white/10`, `shadow-[inset_0_1px_0_0_rgba(255,255,255,0.04)]`, and restrained radial violet (`#7c3aed`) spotlights. See also the `pitchmint-ui-design` skill in `.agents/skills/pitchmint-ui-design/SKILL.md`.
 
@@ -30,7 +30,7 @@ Use this guide whenever you are asked to design, redesign, or style a page (like
 
 ## 4. Components & Interactive Elements
 - **Buttons**:
-  - **Primary AI / Hero CTA**: Use `<ShimmerButton>` (`src/shared/components/ui/ShimmerButton.tsx`) with dark `#0a0a0f` core and `#a78bfa` perimeter shimmer.
+  - **Primary AI / Hero CTA**: Use `<ShimmerButton>` (`src/shared/components/ui/ShimmerButton.tsx`) with `#0e0e14` obsidian pill core, `1px` `280deg–350deg` (`#7c3aed` → `#ffffff`) orbiting perimeter beam, and restrained diagonal light sweep sheen.
   - **Secondary / Pro CTA**: Use `<ShinyButton>` (`src/shared/components/ui/ShinyButton.tsx`) for subtle specular sweeps, or `.btn-secondary` (`bg-[#141414] border-white/10 hover:bg-white/[0.08]`) for calm surface buttons.
   - **Standard Form Primary**: `.btn-primary` in `index.css` remains available for standard form submits.
 - **Inputs & Forms**:

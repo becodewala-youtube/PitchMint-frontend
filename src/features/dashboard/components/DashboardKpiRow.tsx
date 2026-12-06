@@ -39,7 +39,7 @@ const Sparkline = ({
   </svg>
 );
 
-export const DashboardKpiRow = ({ stats, credits }: DashboardKpiRowProps) => {
+const DashboardKpiRow = ({ stats, credits }: DashboardKpiRowProps) => {
   const navigate = useNavigate();
   const completionPct = stats.maxDeliverables
     ? Math.round((stats.completedDeliverables / stats.maxDeliverables) * 100)

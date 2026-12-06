@@ -1,6 +1,6 @@
 import React from 'react';
 
-export interface ShinyButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+interface ShinyButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   className?: string;
   children?: React.ReactNode;
 }
@@ -9,7 +9,7 @@ export interface ShinyButtonProps extends React.ButtonHTMLAttributes<HTMLButtonE
  * Magic UI-inspired secondary action button with a restrained diagonal
  * specular light sweep over dark obsidian glass.
  */
-export const ShinyButton = React.forwardRef<HTMLButtonElement, ShinyButtonProps>(
+const ShinyButton = React.forwardRef<HTMLButtonElement, ShinyButtonProps>(
   ({ className = '', children, type = 'button', ...props }, ref) => {
     return (
       <button

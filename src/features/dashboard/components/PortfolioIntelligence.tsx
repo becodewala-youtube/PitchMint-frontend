@@ -29,7 +29,7 @@ function getRadarPoint(angleDeg: number, value: number): string {
   return `${(150 + r * Math.cos(rad)).toFixed(1)},${(130 + r * Math.sin(rad)).toFixed(1)}`;
 }
 
-export const PortfolioIntelligence = ({
+const PortfolioIntelligence = ({
   ideas,
   selectedIdea,
   stats,

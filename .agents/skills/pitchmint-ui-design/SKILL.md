@@ -4,7 +4,7 @@ description: >-
   Use this skill whenever designing, redesigning, or building UI pages, modals,
   dashboards, or shared components in PitchMint-frontend. Enforces PitchMint's
   Obsidian + Electric Violet visual system, Magic UI-inspired primitives
-  (ShimmerButton, ShinyButton, BorderBeam, NumberTicker), responsive data
+  (ShimmerButton, ShinyButton, NumberTicker), responsive data
   visualization standards, and post-edit verification checks.
 ---
 
@@ -28,10 +28,10 @@ Core rules:
 
 | Primitive | File | When to Use |
 | :--- | :--- | :--- |
-| `ShimmerButton` | `src/shared/components/ui/ShimmerButton.tsx` | **Primary hero / AI CTA** (1 per viewport max, e.g., `+ Validate New Idea`, `Generate Pitch Deck`). Uses dark `#0e0e14` body + orbiting `#7c3aed` → `#ffffff` perimeter shimmer. |
+| `ShimmerButton` | `src/shared/components/ui/ShimmerButton.tsx` | **Primary hero / AI CTA** (1 per viewport max, e.g., `+ Validate New Idea`, `Generate Pitch Deck`). Uses `#0e0e14` obsidian pill + `1px` orbiting `#7c3aed` → `#ffffff` perimeter beam + restrained diagonal light sweep sheen. |
 | `ShinyButton` | `src/shared/components/ui/ShinyButton.tsx` | **Secondary / Pro CTA** (`View All`, `Upgrade to Pro`, `Export PDF`). Uses subtle diagonal specular light sweep over obsidian glass. |
-| `BorderBeam` | `src/shared/components/ui/BorderBeam.tsx` | Optional animated perimeter accent for isolated highlight containers (do not apply to dashboard cards unless explicitly requested, so the primary `ShimmerButton` owns the perimeter motion). |
 | `NumberTicker` | `src/shared/components/ui/NumberTicker.tsx` | Animated KPI metrics (`Total Ideas`, `Average Score`, `Credits`). |
+| `DashboardIcons` | `src/features/dashboard/components/DashboardIcons.tsx` | Realistic multi-tone SVG icons (Brain, Deck, Pitch Arena Mic, Gold Crown, Stopwatch, Star, Card, Hero Crest) using `useId()`-scoped gradients instead of uniform purple outlines. |
 
 ## 3. Dashboard & Data Visualization Patterns
 

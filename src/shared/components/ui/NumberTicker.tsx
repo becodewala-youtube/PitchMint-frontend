@@ -11,7 +11,7 @@ interface NumberTickerProps {
  * Smoothly animates numeric transitions on value updates while displaying
  * the exact target immediately on initial mount for crisp, test-safe reads.
  */
-export const NumberTicker = ({
+const NumberTicker = ({
   value,
   suffix = '',
   className = '',

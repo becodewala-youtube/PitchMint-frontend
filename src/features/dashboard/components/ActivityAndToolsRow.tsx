@@ -36,7 +36,7 @@ const SERVICE_META: Record<
   investor_matching: { label: 'Investor Match', icon: Target, dot: 'bg-rose-400' },
 };
 
-export const ActivityAndToolsRow = ({
+const ActivityAndToolsRow = ({
   history,
   historyLoading,
   isPremium,
