@@ -1,279 +1,159 @@
+import { ArrowRight, CheckCircle, Mail, MessageSquare, XCircle } from 'lucide-react';
+import { ROUTES } from '@/app/router/routes.config';
+import LegalEditorialShell, { type LegalTocItem } from '../components/LegalEditorialShell';
+import { LegalRefundIcon, RealisticClockIcon } from '../components/LegalIcons';
+import {
+  LegalBulletList,
+  LegalCtaCard,
+  LegalSectionCard,
+  ShimmerLink,
+  ShinyLink,
+} from '../components/LegalPrimitives';
 
-import { motion } from 'framer-motion';
-import PageBackground from '@/shared/components/ui/PageBackground';
-import { RotateCcw, Clock, CheckCircle, XCircle, Sparkles, ArrowRight, Mail, MessageSquare } from 'lucide-react';
+const ELIGIBLE_ITEMS = [
+  'Request made within 7 days of purchase',
+  'Credits purchased but not yet used',
+  'Technical issues preventing service access',
+  'Duplicate charges or billing errors',
+  'Service not delivered as promised',
+];
+
+const NOT_ELIGIBLE_ITEMS = [
+  'Credits already used for AI services',
+  'Request made after 7-day window',
+  'Dissatisfaction with AI-generated content',
+  'Change of mind after using services',
+  'Account suspension due to policy violations',
+];
+
+const REFUND_STEPS = [
+  {
+    step: 1,
+    title: 'Submit Request',
+    description: 'Contact our support team with your refund request and order details',
+  },
+  {
+    step: 2,
+    title: 'Review Process',
+    description: 'We review your request within 2-3 business days',
+  },
+  {
+    step: 3,
+    title: 'Approval Decision',
+    description: "You'll receive an email with our decision and next steps",
+  },
+  {
+    step: 4,
+    title: 'Refund Processing',
+    description: 'Approved refunds are processed within 5-7 business days',
+  },
+] as const;
+
+const TOC_ITEMS: LegalTocItem[] = [
+  { id: 'refund-window', number: '01', label: '7-Day Refund Window' },
+  { id: 'refund-eligibility', number: '02', label: 'Refund Eligibility' },
+  { id: 'refund-timeline', number: '03', label: 'Refund Process Timeline' },
+  { id: 'request-refund', number: '04', label: 'Need a Refund?' },
+];
 
 const RefundPolicy = () => {
-
-  const refundConditions = [
-    {
-      icon: CheckCircle,
-      title: "Eligible for Refund",
-      gradient: "from-emerald-600 to-teal-500",
-      bgGradient: "from-emerald-500/10 to-teal-500/10",
-      items: [
-        "Request made within 7 days of purchase",
-        "Credits purchased but not yet used",
-        "Technical issues preventing service access",
-        "Duplicate charges or billing errors",
-        "Service not delivered as promised"
-      ],
-      color: "emerald"
-    },
-    {
-      icon: XCircle,
-      title: "Not Eligible for Refund",
-      gradient: "from-red-600 to-pink-500",
-      bgGradient: "from-red-500/10 to-pink-500/10",
-      items: [
-        "Credits already used for AI services",
-        "Request made after 7-day window",
-        "Dissatisfaction with AI-generated content",
-        "Change of mind after using services",
-        "Account suspension due to policy violations"
-      ],
-      color: "red"
-    }
-  ];
-
-  const refundProcess = [
-    {
-      step: 1,
-      title: "Submit Request",
-      description: "Contact our support team with your refund request and order details",
-      gradient: "from-blue-600 to-cyan-500"
-    },
-    {
-      step: 2,
-      title: "Review Process",
-      description: "We review your request within 2-3 business days",
-      gradient: "from-violet-600 to-purple-500"
-    },
-    {
-      step: 3,
-      title: "Approval Decision",
-      description: "You'll receive an email with our decision and next steps",
-      gradient: "from-amber-600 to-orange-500"
-    },
-    {
-      step: 4,
-      title: "Refund Processing",
-      description: "Approved refunds are processed within 5-7 business days",
-      gradient: "from-emerald-600 to-teal-500"
-    }
-  ];
+  const updatedLabel = new Date().toLocaleDateString('en-US', {
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric',
+  });
 
   return (
-    <div className={`min-h-screen relative overflow-hidden bg-[#0a0118]`}>
-      <PageBackground theme="violet" />
+    <LegalEditorialShell
+      eyebrow="Cancellation Policy"
+      title="Refund & Cancellation Policy"
+      subtitle="Our commitment to fair and transparent refunds"
+      icon={<LegalRefundIcon className="w-6 h-6" />}
+      showPolicySwitcher
+      activePolicyPath={ROUTES.PUBLIC.REFUND}
+      tocItems={TOC_ITEMS}
+      metaChips={
+        <>
+          <span className="px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#141414] border border-white/10 text-gray-300">
+            Last updated: {updatedLabel}
+          </span>
+          <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/10 border border-emerald-500/20 text-emerald-400">
+            7-Day Risk-Free Window
+          </span>
+        </>
+      }
+    >
+      <LegalSectionCard id="refund-window" number="01" title="7-Day Refund Window" icon={RealisticClockIcon} accent>
+        <p className="text-[13px] text-gray-300 leading-relaxed">
+          We offer a 7-day refund policy for credit purchases. If you&apos;re not satisfied with your
+          purchase and haven&apos;t used the credits, you can request a full refund within 7 days of
+          purchase. This policy ensures you can try our services risk-free while maintaining fairness
+          for our AI processing costs.
+        </p>
+      </LegalSectionCard>
 
-      <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        {/* Enhanced Header */}
-        <motion.div 
-          className="mb-6"
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-        >
-          <div className="text-center">
-            <div className="flex items-center justify-center gap-3 mb-2">
-              <div className={`w-6 sm:w-8 h-6 sm:h-8 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-500 flex items-center justify-center shadow-2xl shadow-emerald-500/50`}>
-                <RotateCcw className="w-4 h-4 text-white" />
-              </div>
-              <div>
-                <h1 className={`text-l
-                  md md:text-xl font-black text-white`}>
-                  Refund &{" "}
-                  <span className="bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-400 bg-clip-text text-transparent">
-                    Cancellation Policy
-                  </span>
-                </h1>
-              </div>
+      <LegalSectionCard id="refund-eligibility" number="02" title="Refund Eligibility">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="rounded-xl bg-emerald-500/[0.06] border border-emerald-500/20 p-4">
+            <div className="flex items-center gap-2 mb-3">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                <CheckCircle className="w-3.5 h-3.5" aria-hidden="true" />
+                Eligible for Refund
+              </span>
             </div>
-            <p className={`text-xs text-gray-400 font-medium flex items-center justify-center gap-2`}>
-              <Sparkles className="w-4 h-4 text-emerald-400" />
-              Our commitment to fair and transparent refunds
-            </p>
-            <p className={`text-xs mt-2 text-gray-500`}>
-              Last updated: {new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
-            </p>
+            <LegalBulletList items={ELIGIBLE_ITEMS} tone="emerald" />
           </div>
-        </motion.div>
 
-        {/* Policy Overview */}
-        <motion.div 
-          className={`relative overflow-hidden rounded-3xl p-3 mb-5 ${
-            'bg-gray-900/50 border border-gray-800/50'
-          } backdrop-blur-xl`}
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.2 }}
-        >
-          <div className="absolute inset-0 bg-gradient-to-br from-blue-500/10 via-indigo-500/10 to-purple-500/10 opacity-50"></div>
-          <div className="relative">
-            <div className="flex items-start gap-3 mb-4">
-              <div className={`w-8 h-8 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-500 flex items-center justify-center flex-shrink-0 shadow-lg`}>
-                <Clock className="w-4 h-4 text-white" />
-              </div>
-              <div>
-                <h2 className={`text-sm font-bold mt-2  text-white`}>
-                  7-Day Refund Window
-                </h2>
-              </div>
+          <div className="rounded-xl bg-rose-500/[0.06] border border-rose-500/20 p-4">
+            <div className="flex items-center gap-2 mb-3">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/10 text-rose-400 border border-rose-500/20">
+                <XCircle className="w-3.5 h-3.5" aria-hidden="true" />
+                Not Eligible for Refund
+              </span>
             </div>
-            <p className={`text-xs text-justify leading-relaxed text-gray-300`}>
-              We offer a 7-day refund policy for credit purchases. If you're not satisfied with your purchase 
-              and haven't used the credits, you can request a full refund within 7 days of purchase. This policy 
-              ensures you can try our services risk-free while maintaining fairness for our AI processing costs.
-            </p>
-          </div>
-        </motion.div>
-
-        {/* Refund Conditions */}
-        <div className="mb-8">
-          <h2 className={`text-md md:text-lg font-black mb-4 text-white`}>
-            Refund{" "}
-            <span className="bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-400 bg-clip-text text-transparent">
-              Eligibility
-            </span>
-          </h2>
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {refundConditions.map((condition, index) => (
-              <motion.div
-                key={condition.title}
-                className={`group relative overflow-hidden rounded-3xl p-3 ${
-                  'bg-gray-900/50 border border-gray-800/50'
-                } backdrop-blur-xl hover:scale-[1.02] transition-all duration-500`}
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8, delay: 0.4 + index * 0.1 }}
-                whileHover={{ y: -5 }}
-              >
-                {/* Gradient Background on Hover */}
-                <div className={`absolute inset-0 bg-gradient-to-br ${condition.bgGradient} opacity-0 group-hover:opacity-100 transition-opacity duration-500`}></div>
-
-                {/* Glow Effect */}
-                <div className={`absolute -inset-1 bg-gradient-to-br ${condition.gradient} opacity-0 group-hover:opacity-20 blur-xl transition-opacity duration-500`} />
-
-                <div className="relative">
-                  {/* Section Header */}
-                  <div className="flex items-center gap-3 mb-3">
-                    <div className={`w-7 h-7 rounded-xl bg-gradient-to-br ${condition.gradient} flex items-center justify-center shadow-xl group-hover:scale-110 group-hover:rotate-6 transition-all duration-500`}>
-                      <condition.icon className="w-4 h-4 text-white" />
-                    </div>
-                    <h3 className={`text-xs sm:text-sm font-bold text-white`}>
-                      {condition.title}
-                    </h3>
-                  </div>
-
-                  {/* Items List */}
-                  <ul className="space-y-2">
-                    {condition.items.map((item, i) => (
-                      <motion.li 
-                        key={i} 
-                        className="flex items-start gap-3"
-                        initial={{ opacity: 0, x: -20 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ duration: 0.5, delay: 0.5 + index * 0.1 + i * 0.05 }}
-                      >
-                        <div className={`w-6 h-6 rounded-lg bg-gradient-to-br ${condition.gradient} flex items-center justify-center flex-shrink-0 mt-0.5 shadow-lg`}>
-                          <CheckCircle className="w-3.5 h-3.5 text-white" />
-                        </div>
-                        <span className={`text-xs mt-1 leading-relaxed text-gray-300`}>
-                          {item}
-                        </span>
-                      </motion.li>
-                    ))}
-                  </ul>
-                </div>
-              </motion.div>
-            ))}
+            <LegalBulletList items={NOT_ELIGIBLE_ITEMS} tone="rose" />
           </div>
         </div>
+      </LegalSectionCard>
 
-        {/* Refund Process */}
-        <motion.div 
-          className={`relative overflow-hidden rounded-3xl p-3 mb-5 ${
-            'bg-gray-900/50 border border-gray-800/50'
-          } backdrop-blur-xl`}
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.6 }}
-        >
-          <div className="absolute inset-0 bg-gradient-to-br from-violet-500/10 via-purple-500/10 to-fuchsia-500/10 opacity-50"></div>
-          
-          <div className="relative">
-            <h2 className={`text-sm sm:text-md font-bold mb-8 text-center text-white`}>
-              Refund Process Timeline
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              {refundProcess.map((step, index) => (
-                <motion.div 
-                  key={step.step} 
-                  className="text-center"
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, delay: 0.7 + index * 0.1 }}
-                >
-                  <div className={`w-6 sm:w-8 h-6 sm:h-8 rounded-2xl bg-gradient-to-br ${step.gradient} flex items-center justify-center mx-auto mb-2 shadow-2xl hover:scale-110 transition-all duration-300`}>
-                    <span className="text-white font-black text-md">{step.step}</span>
-                  </div>
-                  <h3 className={`text-xs ms:text-sm font-bold mb-1 text-white`}>
-                    {step.title}
-                  </h3>
-                  <p className={`text-xs leading-relaxed text-gray-400`}>
-                    {step.description}
-                  </p>
-                </motion.div>
-              ))}
+      <LegalSectionCard id="refund-timeline" number="03" title="Refund Process Timeline">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          {REFUND_STEPS.map((item) => (
+            <div
+              key={item.step}
+              className="rounded-xl bg-[#141414] border border-white/10 p-4 flex flex-col justify-between"
+            >
+              <div>
+                <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold tabular-nums bg-[#7c3aed]/10 text-[#a78bfa] border border-[#7c3aed]/25 mb-2.5">
+                  Step {item.step}
+                </span>
+                <h3 className="text-[13px] font-semibold text-white mb-1">{item.title}</h3>
+                <p className="text-[12px] text-gray-400 leading-relaxed">{item.description}</p>
+              </div>
             </div>
-          </div>
-        </motion.div>
+          ))}
+        </div>
+      </LegalSectionCard>
 
-        {/* Contact Section */}
-        <motion.div 
-          className={`relative overflow-hidden rounded-3xl p-3 ${
-            'bg-gray-900/50 border border-gray-800/50'
-          } backdrop-blur-xl text-center`}
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.8 }}
-        >
-          <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/10 via-teal-500/10 to-cyan-500/10 opacity-50"></div>
-          
-          <div className="relative">
-            <div className={`w-8 h-8 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-500 flex items-center justify-center mx-auto mb-2 shadow-2xl shadow-emerald-500/50`}>
-              <Mail className="w-4 h-4 text-white" />
-            </div>
-            <h2 className={`text-sm sm:text-md font-bold mb-1 text-white`}>
-              Need a Refund?
-            </h2>
-            <p className={`text-xs mb-6 text-gray-300`}>
-              Contact our support team to initiate a refund request. We're here to help!
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <a
-                href="mailto:antik8795@gmail.com"
-                className="inline-flex items-center justify-center px-8 py-1 sm:py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 hover:shadow-2xl hover:shadow-emerald-500/50 transition-all duration-300 hover:scale-105 shadow-xl"
-              >
-                <Mail className="w-4 h-4 mr-2" />
-                Request Refund
-                <ArrowRight className="w-4 h-4 ml-2" />
-              </a>
-              <a
-                href="/help-center"
-                className={`inline-flex items-center justify-center px-8 py-1 sm:py-2 rounded-xl text-xs font-bold transition-all duration-300 hover:scale-105 shadow-lg ${
-                  'bg-gray-800 text-white hover:bg-gray-700 border border-gray-700'
-                }`}
-              >
-                <MessageSquare className="w-4 h-4 mr-2" />
-                Contact Support
-              </a>
-            </div>
-          </div>
-        </motion.div>
-      </div>
-    </div>
+      <LegalCtaCard
+        id="request-refund"
+        title="Need a Refund?"
+        description="Contact our support team to initiate a refund request. We're here to help!"
+        actions={
+          <>
+            <ShimmerLink href="mailto:antik8795@gmail.com">
+              <Mail className="w-3.5 h-3.5 text-[#a78bfa]" />
+              Request Refund
+              <ArrowRight className="w-3.5 h-3.5" />
+            </ShimmerLink>
+            <ShinyLink to={ROUTES.PUBLIC.HELP}>
+              <MessageSquare className="w-3.5 h-3.5 text-gray-300" />
+              Contact Support
+            </ShinyLink>
+          </>
+        }
+      />
+    </LegalEditorialShell>
   );
 };
 
