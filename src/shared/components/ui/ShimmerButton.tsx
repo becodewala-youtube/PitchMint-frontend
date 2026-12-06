@@ -60,15 +60,19 @@ export const ShimmerButton = React.forwardRef<HTMLButtonElement, ShimmerButtonPr
           className="pointer-events-none absolute left-1/2 top-1/2 w-[240%] aspect-square animate-shimmer-spin"
         />
 
-        {/* Inner obsidian pill */}
+        {/* Inner obsidian pill with restrained diagonal light sweep */}
         <span
           style={{
             background,
             borderRadius: `calc(${borderRadius} - ${shimmerSize})`,
           }}
-          className={`relative z-10 inline-flex w-full items-center justify-center gap-2 px-5 py-2.5 text-[12px] font-semibold text-white shadow-[inset_0_-6px_14px_rgba(124,58,237,0.18)] transition-shadow duration-200 group-hover:shadow-[inset_0_-6px_18px_rgba(124,58,237,0.3)] ${innerClassName}`}
+          className={`relative z-10 inline-flex w-full items-center justify-center overflow-hidden px-5 py-2.5 text-[12px] font-semibold text-white shadow-[inset_0_-6px_14px_rgba(124,58,237,0.18)] transition-shadow duration-200 group-hover:shadow-[inset_0_-6px_18px_rgba(124,58,237,0.3)] ${innerClassName}`}
         >
-          {children}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-white/15 to-transparent animate-shiny-sweep"
+          />
+          <span className="relative z-10 inline-flex items-center gap-2">{children}</span>
         </span>
       </button>
     );
