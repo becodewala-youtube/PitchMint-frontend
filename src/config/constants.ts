@@ -1,4 +1,12 @@
-export const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+export function normalizeApiBaseUrl(rawUrl?: string): string {
+  const trimmed = (rawUrl || '').trim().replace(/\/+$/, '');
+  if (!trimmed) {
+    return 'http://localhost:5000';
+  }
+  return trimmed.replace(/\/api$/i, '');
+}
+
+export const API_URL = normalizeApiBaseUrl(import.meta.env.VITE_API_URL);
 
 export const APP_CONFIG = {
   name: 'PitchMint',

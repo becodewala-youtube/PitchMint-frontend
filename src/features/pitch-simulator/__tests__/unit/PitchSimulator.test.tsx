@@ -55,16 +55,16 @@ describe('PitchSimulator', () => {
     expect(startBtn).toBeDisabled();
   });
 
-  it('submits pitch, shows Ready to Start and begins Q&A session', async () => {
+  it('submits pitch, shows Ready to Start, begins Q&A session, and syncs userCredits', async () => {
     vi.mocked(api.post).mockResolvedValueOnce({
-      data: { questions: mockQuestions },
+      data: { questions: mockQuestions, userCredits: 7 },
     });
 
-    renderWithProviders(<PitchSimulator />, {
+    const { store } = renderWithProviders(<PitchSimulator />, {
       preloadedState: {
         auth: {
           token: 'token-123',
-          user: null,
+          user: { _id: 'u-1', name: 'Test', email: 'test@example.com', credits: 10, isPremium: false },
           isAuthenticated: true,
           loading: false,
           error: null,
@@ -92,6 +92,7 @@ describe('PitchSimulator', () => {
       expect(screen.getByText('Ready to Start?')).toBeInTheDocument();
       expect(screen.getByText(/2 investor questions generated/i)).toBeInTheDocument();
     });
+    expect(store.getState().auth.user?.credits).toBe(7);
 
     const startQaBtn = screen.getByRole('button', { name: /start q&a session/i });
     fireEvent.click(startQaBtn);

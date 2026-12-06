@@ -33,6 +33,58 @@ describe('error.util - getErrorMessage', () => {
     expect(getErrorMessage(error)).toBe('Rate limit exceeded');
   });
 
+  it('extracts a single validation error message from express-validator response.data.errors', () => {
+    const error = {
+      message: 'Request failed with status code 400',
+      response: {
+        status: 400,
+        data: {
+          errors: [
+            {
+              type: 'field',
+              msg: 'Password must be at least 8 characters long',
+              path: 'password',
+              location: 'body',
+            },
+          ],
+        },
+      },
+    };
+    expect(getErrorMessage(error)).toBe('Password must be at least 8 characters long');
+  });
+
+  it('extracts and joins multiple validation errors without producing [object Object]', () => {
+    const error = {
+      message: 'Request failed with status code 400',
+      response: {
+        status: 400,
+        data: {
+          errors: [
+            { msg: 'Name is required', path: 'name' },
+            { msg: 'Please provide a valid email', path: 'email' },
+            { msg: 'Name is required', path: 'name' },
+          ],
+        },
+      },
+    };
+    const result = getErrorMessage(error);
+    expect(result).toBe('Name is required; Please provide a valid email');
+    expect(result).not.toContain('[object Object]');
+  });
+
+  it('falls back safely when response.data.errors is malformed or missing usable messages', () => {
+    const malformed = {
+      response: {
+        status: 400,
+        data: {
+          errors: [null, 123, { code: 'ERR_UNKNOWN' }],
+        },
+      },
+    };
+    expect(getErrorMessage(malformed, 'Validation failed')).toBe('Validation failed');
+    expect(getErrorMessage({ response: {} }, 'Missing data fallback')).toBe('Missing data fallback');
+  });
+
   it('extracts message from standard Error object', () => {
     const error = new Error('Network timeout');
     expect(getErrorMessage(error)).toBe('Network timeout');

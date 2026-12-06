@@ -2,7 +2,7 @@ name: Frontend CI
 
 on:
   pull_request:
-    branches: [master]
+    branches: [master, feat/dashboard-redesign]
     types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [master]

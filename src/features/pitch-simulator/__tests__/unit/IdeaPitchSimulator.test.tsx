@@ -110,9 +110,10 @@ describe('IdeaPitchSimulator', () => {
     expect(screen.getByText('Benchmark against SaaS averages.')).toBeInTheDocument();
   });
 
-  it('allows regenerating questions when regenerate button is clicked', async () => {
+  it('allows regenerating questions when regenerate button is clicked and syncs userCredits', async () => {
     vi.mocked(api.post).mockResolvedValueOnce({
       data: {
+        userCredits: 8,
         pitchSimulation: {
           questions: [
             {
@@ -125,13 +126,13 @@ describe('IdeaPitchSimulator', () => {
       },
     });
 
-    renderWithProviders(<IdeaPitchSimulator />, {
+    const { store } = renderWithProviders(<IdeaPitchSimulator />, {
       routePath: '/idea/:id/pitch-simulator',
       initialEntries: ['/idea/idea-sim-1/pitch-simulator'],
       preloadedState: {
         auth: {
           token: 'auth-token',
-          user: null,
+          user: { _id: 'u-1', name: 'Test', email: 'test@example.com', credits: 10, isPremium: false },
           isAuthenticated: true,
           loading: false,
           error: null,
@@ -164,5 +165,54 @@ describe('IdeaPitchSimulator', () => {
     await waitFor(() => {
       expect(screen.getByText('Brand new simulated question?')).toBeInTheDocument();
     });
+    expect(store.getState().auth.user?.credits).toBe(8);
+  });
+
+  it('shows InsufficientCreditsModal without duplicate error alert on 402 simulation error', async () => {
+    vi.mocked(api.post).mockRejectedValueOnce({
+      response: {
+        status: 402,
+        data: {
+          message: 'Insufficient credits',
+          creditsRequired: 1,
+          creditsAvailable: 0,
+        },
+      },
+    });
+
+    renderWithProviders(<IdeaPitchSimulator />, {
+      routePath: '/idea/:id/pitch-simulator',
+      initialEntries: ['/idea/idea-sim-1/pitch-simulator'],
+      preloadedState: {
+        auth: {
+          token: 'auth-token',
+          user: { _id: 'u-1', name: 'Test', email: 'test@example.com', credits: 0, isPremium: false },
+          isAuthenticated: true,
+          loading: false,
+          error: null,
+        },
+        idea: {
+          currentIdea: mockIdeaWithSimulation as any,
+          loading: false,
+          error: null,
+          creditError: null,
+          ideas: [],
+        },
+      },
+    });
+
+    const regenerateBtn = screen.getByRole('button', { name: /regenerate questions/i });
+    await act(async () => {
+      fireEvent.click(regenerateBtn);
+    });
+
+    await waitFor(() => {
+      expect(screen.getByText('Insufficient Credits')).toBeInTheDocument();
+    });
+    expect(screen.queryByText(/failed to simulate pitch/i)).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /cancel/i }));
+    expect(screen.queryByText('Insufficient Credits')).not.toBeInTheDocument();
+    expect(screen.getByText('How do you prevent churn in month 3?')).toBeInTheDocument();
   });
 });

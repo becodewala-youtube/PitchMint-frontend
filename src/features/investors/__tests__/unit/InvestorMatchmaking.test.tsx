@@ -49,16 +49,16 @@ describe('InvestorMatchmaking', () => {
     expect(submitBtn).toBeDisabled();
   });
 
-  it('fills criteria and submits matching request, displaying results', async () => {
+  it('fills criteria, submits matching request, displays results, and syncs userCredits', async () => {
     vi.mocked(api.post).mockResolvedValueOnce({
-      data: { matches: mockMatches },
+      data: { matches: mockMatches, userCredits: 4 },
     });
 
-    renderWithProviders(<InvestorMatchmaking />, {
+    const { store } = renderWithProviders(<InvestorMatchmaking />, {
       preloadedState: {
         auth: {
           token: 'token-xyz',
-          user: null,
+          user: { _id: 'u-1', name: 'Test', email: 'test@example.com', credits: 10, isPremium: false },
           isAuthenticated: true,
           loading: false,
           error: null,
@@ -93,6 +93,7 @@ describe('InvestorMatchmaking', () => {
       expect(screen.getByText('Stage matches mandate')).toBeInTheDocument();
       expect(screen.getByText('OpenAI competitor')).toBeInTheDocument();
     });
+    expect(store.getState().auth.user?.credits).toBe(4);
   });
 
   it('handles 402 Insufficient credits by displaying InsufficientCreditsModal', async () => {

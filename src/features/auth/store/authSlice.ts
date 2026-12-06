@@ -17,6 +17,7 @@ interface AuthState {
   isAuthenticated: boolean;
   loading: boolean;
   error: string | null;
+  notice?: string | null;
 }
 
 // Get token from localStorage
@@ -29,6 +30,7 @@ const initialState: AuthState = {
   isAuthenticated: !!token,
   loading: !!token,
   error: null,
+  notice: null,
 };
 
 // Register User - NO TOKEN/USER STORAGE YET
@@ -47,6 +49,12 @@ export const register = createAsyncThunk(
   }
 );
 
+export interface SigninRejectPayload {
+  message: string;
+  emailNotVerified?: boolean;
+  email?: string;
+}
+
 // Sign In User
 export const signin = createAsyncThunk(
   'auth/signin',
@@ -58,7 +66,15 @@ export const signin = createAsyncThunk(
       
       return response.data;
     } catch (error: unknown) {
+      const apiErr = error as ApiError;
       const message = getErrorMessage(error, 'Sign in failed');
+      if (apiErr.response?.data?.emailNotVerified) {
+        return rejectWithValue({
+          message,
+          emailNotVerified: true,
+          email: typeof apiErr.response.data.email === 'string' ? apiErr.response.data.email : userData.email,
+        } satisfies SigninRejectPayload);
+      }
       return rejectWithValue(message);
     }
   }
@@ -111,15 +127,19 @@ const authSlice = createSlice({
   name: 'auth',
   initialState,
   reducers: {
-    logout: (state) => {
+    logout: (state, action: PayloadAction<string | undefined>) => {
       localStorage.removeItem('token');
       state.token = null;
       state.user = null;
       state.isAuthenticated = false;
       state.loading = false;
+      state.notice = typeof action.payload === 'string' ? action.payload : null;
     },
     clearError: (state) => {
       state.error = null;
+    },
+    clearNotice: (state) => {
+      state.notice = null;
     },
     updateUserCredits: (state, action: PayloadAction<number>) => {
       if (state.user) {
@@ -132,6 +152,7 @@ const authSlice = createSlice({
       state.isAuthenticated = true;
       state.loading = false;
       state.error = null;
+      state.notice = null;
     }
   },
   extraReducers: (builder) => {
@@ -140,6 +161,7 @@ const authSlice = createSlice({
       .addCase(register.pending, (state) => {
         state.loading = true;
         state.error = null;
+        state.notice = null;
       })
       .addCase(register.fulfilled, (state) => {
         // ✅ Just set loading to false - don't authenticate yet
@@ -172,6 +194,7 @@ const authSlice = createSlice({
       .addCase(signin.pending, (state) => {
         state.loading = true;
         state.error = null;
+        state.notice = null;
       })
       .addCase(signin.fulfilled, (state, action: PayloadAction<{ token: string; user: User }>) => {
         state.loading = false;
@@ -181,7 +204,8 @@ const authSlice = createSlice({
       })
       .addCase(signin.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload as string;
+        const payload = action.payload as SigninRejectPayload | string | undefined;
+        state.error = typeof payload === 'string' ? payload : payload?.message || 'Sign in failed';
       })
       
       // Load User
@@ -201,6 +225,6 @@ const authSlice = createSlice({
   }
 });
 
-export const { logout, clearError, updateUserCredits, setAuthenticated } = authSlice.actions;
+export const { logout, clearError, clearNotice, updateUserCredits, setAuthenticated } = authSlice.actions;
 
 export default authSlice.reducer;

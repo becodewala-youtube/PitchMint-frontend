@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { useSelector } from 'react-redux';
+import { useAppDispatch } from '@/shared/hooks';
+import { updateUserCredits } from '@/features/auth/store/authSlice';
 import { RootState } from '@/app/store';
 
 import { 
@@ -67,6 +69,7 @@ const InvestorMatchmaking = () => {
   });
   const [hasSearched, setHasSearched] = useState(false);
 
+  const dispatch = useAppDispatch();
   const { token } = useSelector((state: RootState) => state.auth);
 
   const industries = [
@@ -113,6 +116,9 @@ const InvestorMatchmaking = () => {
       );
 
       setMatches(response.data?.matches || []);
+      if (typeof response.data?.userCredits === 'number') {
+        dispatch(updateUserCredits(response.data.userCredits));
+      }
       setHasSearched(true);
     } catch (err: unknown) {
       const apiErr = err as ApiError;

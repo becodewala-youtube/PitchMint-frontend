@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { useSelector } from 'react-redux';
+import { useAppDispatch } from '@/shared/hooks';
+import { updateUserCredits } from '@/features/auth/store/authSlice';
 import { RootState } from '@/app/store';
 
 
@@ -84,6 +86,7 @@ const MarketResearch = () => {
     creditsAvailable: number;
   } | null>(null);
   
+  const dispatch = useAppDispatch();
   const { token } = useSelector((state: RootState) => state.auth);
 
   const industries = [
@@ -118,6 +121,9 @@ const MarketResearch = () => {
       );
 
       setMarketData(response.data);
+      if (typeof response.data?.userCredits === 'number') {
+        dispatch(updateUserCredits(response.data.userCredits));
+      }
     } catch (err: unknown) {
       const apiErr = err as ApiError;
       if (apiErr.response?.status === 402) {

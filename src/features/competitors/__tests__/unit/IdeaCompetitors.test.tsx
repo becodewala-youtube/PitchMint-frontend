@@ -94,9 +94,10 @@ describe('IdeaCompetitors', () => {
     });
   });
 
-  it('renders competitor analysis and allows force refresh', async () => {
+  it('renders competitor analysis, sends regenerate payload, and syncs userCredits', async () => {
     vi.mocked(api.post).mockResolvedValueOnce({
       data: {
+        userCredits: 7,
         competitorAnalysis: {
           summary: 'Refreshed competitive summary',
           competitors: [
@@ -115,13 +116,13 @@ describe('IdeaCompetitors', () => {
       },
     });
 
-    renderWithProviders(<IdeaCompetitors />, {
+    const { store } = renderWithProviders(<IdeaCompetitors />, {
       routePath: '/idea/:id/competitors',
       initialEntries: ['/idea/idea-456/competitors'],
       preloadedState: {
         auth: {
           token: 'auth-jwt',
-          user: null,
+          user: { _id: 'u-1', name: 'Test', email: 'test@example.com', credits: 10, isPremium: false },
           isAuthenticated: true,
           loading: false,
           error: null,
@@ -151,16 +152,17 @@ describe('IdeaCompetitors', () => {
 
     expect(api.post).toHaveBeenCalledWith(
       '/api/competitors/analyze/idea-456',
-      { forceRefresh: true },
+      { regenerate: true },
       { headers: { Authorization: 'Bearer auth-jwt' } }
     );
 
     await waitFor(() => {
       expect(screen.getByText('UpdatedCompetitor')).toBeInTheDocument();
     });
+    expect(store.getState().auth.user?.credits).toBe(7);
   });
 
-  it('automatically triggers competitor analysis when idea has no competitor analysis yet', async () => {
+  it('automatically triggers competitor analysis when idea has no competitor analysis yet without overwriting credits if omitted', async () => {
     vi.mocked(api.post).mockResolvedValueOnce({
       data: {
         competitorAnalysis: mockCompetitorData,
@@ -172,13 +174,13 @@ describe('IdeaCompetitors', () => {
       competitorAnalysis: undefined,
     };
 
-    renderWithProviders(<IdeaCompetitors />, {
+    const { store } = renderWithProviders(<IdeaCompetitors />, {
       routePath: '/idea/:id/competitors',
       initialEntries: ['/idea/idea-456/competitors'],
       preloadedState: {
         auth: {
           token: 'auth-jwt',
-          user: null,
+          user: { _id: 'u-1', name: 'Test', email: 'test@example.com', credits: 10, isPremium: false },
           isAuthenticated: true,
           loading: false,
           error: null,
@@ -197,9 +199,57 @@ describe('IdeaCompetitors', () => {
     await waitFor(() => {
       expect(api.post).toHaveBeenCalledWith(
         '/api/competitors/analyze/idea-456',
-        { forceRefresh: false },
+        { regenerate: false },
         { headers: { Authorization: 'Bearer auth-jwt' } }
       );
     });
+    expect(store.getState().auth.user?.credits).toBe(10);
+  });
+
+  it('displays InsufficientCreditsModal without duplicate error screen on 402 error', async () => {
+    vi.mocked(api.post).mockRejectedValueOnce({
+      response: {
+        status: 402,
+        data: {
+          message: 'Insufficient credits',
+          creditsRequired: 2,
+          creditsAvailable: 0,
+        },
+      },
+    });
+
+    renderWithProviders(<IdeaCompetitors />, {
+      routePath: '/idea/:id/competitors',
+      initialEntries: ['/idea/idea-456/competitors'],
+      preloadedState: {
+        auth: {
+          token: 'auth-jwt',
+          user: { _id: 'u-1', name: 'Test', email: 'test@example.com', credits: 0, isPremium: false },
+          isAuthenticated: true,
+          loading: false,
+          error: null,
+        },
+        idea: {
+          currentIdea: mockIdeaWithCompetitors as any,
+          loading: false,
+          error: null,
+          creditError: null,
+          ideas: [],
+        },
+      },
+    });
+
+    const refreshBtn = screen.getByRole('button', { name: /regenerate analysis/i });
+    await act(async () => {
+      fireEvent.click(refreshBtn);
+    });
+
+    await waitFor(() => {
+      expect(screen.getByText('Insufficient Credits')).toBeInTheDocument();
+    });
+    expect(screen.queryByText('Something went wrong')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /cancel/i }));
+    expect(screen.queryByText('Insufficient Credits')).not.toBeInTheDocument();
   });
 });

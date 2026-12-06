@@ -8,6 +8,10 @@ declare global {
       status?: number;
       data?: {
         message?: string;
+        error?: string;
+        errors?: Array<string | { msg?: string; message?: string; [key: string]: unknown }>;
+        emailNotVerified?: boolean;
+        email?: string;
         creditsAvailable?: number;
         creditsRequired?: number;
         [key: string]: unknown;
