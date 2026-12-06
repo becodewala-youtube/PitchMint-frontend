@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { motion } from 'framer-motion';
 
 interface LegalIconProps {
   className?: string;
@@ -517,9 +518,58 @@ export function RealisticChatBubbleIcon({ className = 'w-4 h-4' }: LegalIconProp
   );
 }
 
-/** Realistic 3D planet Earth with deep ocean gradient, continents, cloud wisps, and night-side shadow. */
+/**
+ * Realistic 3D planet Earth spinning eastward on a 23.5-degree tilted axis
+ * with seamless continents, cloud parallax, polar caps, and night-side shadow.
+ */
 export function RealisticEarthIcon({ className = 'w-8 h-8' }: LegalIconProps) {
   const uid = useSafeSvgId('r-earth');
+
+  const renderLandmasses = (offsetX: number) => (
+    <g transform={`translate(${offsetX}, 0)`}>
+      {/* Americas (North & South America) */}
+      <path
+        d="M5.5 8.2C8.2 7.1 11.4 7.7 12.6 9.6C13.5 11.1 11.7 12.9 11.2 14.3C10.6 16.1 13.4 17.5 14 19.6C14.6 21.8 12.6 25.5 10.4 26.5C8.7 27.3 7.6 25 7 22.6C6.4 20 4.4 18 4.2 14.9C4 12.2 4 9.1 5.5 8.2Z"
+        fill={`url(#${uid}-land)`}
+      />
+      {/* Afro-Eurasia */}
+      <path
+        d="M19.5 7.4C22.8 6.8 27.6 8.1 29.8 11.1C31.5 13.5 30.8 16.9 28.4 18.6C26.4 20 25.4 22.8 23.6 23.8C21.8 24.8 20.6 22.6 20.9 20.1C21.2 18.1 19.1 16.7 19.2 14.5C19.3 12.1 17.4 7.9 19.5 7.4Z"
+        fill={`url(#${uid}-land)`}
+      />
+      {/* Saharan / Arabian warm desert patch */}
+      <path
+        d="M21.2 13.7C23 13.1 25.3 13.8 26.1 15.2C26.6 16.2 25.1 17.3 23.4 17.3C21.7 17.3 20.1 14.1 21.2 13.7Z"
+        fill="#eab308"
+        fillOpacity="0.45"
+      />
+      {/* Australia */}
+      <path
+        d="M31.6 20.6C33.4 20 35.6 21.1 35.9 22.9C36.2 24.5 34.4 25.9 32.5 25.6C30.8 25.3 30.2 21.2 31.6 20.6Z"
+        fill={`url(#${uid}-land)`}
+      />
+    </g>
+  );
+
+  const renderClouds = (offsetX: number) => (
+    <g transform={`translate(${offsetX}, 0)`}>
+      <path
+        d="M3.5 12.6C7 11.4 11.2 11.9 14.6 13M20.4 21.5C24.2 20.3 29.4 20.9 33.4 22.5"
+        stroke="#ffffff"
+        strokeOpacity="0.52"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+      <path
+        d="M11.8 9.2C14.8 8.7 18.2 9.1 21.6 9.8M6.5 23.6C9.5 22.8 12.4 23.1 15.2 24.1"
+        stroke="#ffffff"
+        strokeOpacity="0.36"
+        strokeWidth="1.15"
+        strokeLinecap="round"
+      />
+    </g>
+  );
+
   return (
     <svg viewBox="0 0 36 36" fill="none" className={className} aria-hidden="true" focusable="false">
       <defs>
@@ -534,9 +584,9 @@ export function RealisticEarthIcon({ className = 'w-8 h-8' }: LegalIconProps) {
           <stop offset="50%" stopColor="#22c55e" />
           <stop offset="100%" stopColor="#15803d" />
         </linearGradient>
-        <radialGradient id={`${uid}-shade`} cx="75%" cy="75%" r="70%">
-          <stop offset="0%" stopColor="#020617" stopOpacity="0.62" />
-          <stop offset="55%" stopColor="#020617" stopOpacity="0.18" />
+        <radialGradient id={`${uid}-shade`} cx="76%" cy="76%" r="72%">
+          <stop offset="0%" stopColor="#020617" stopOpacity="0.65" />
+          <stop offset="55%" stopColor="#020617" stopOpacity="0.2" />
           <stop offset="100%" stopColor="#020617" stopOpacity="0" />
         </radialGradient>
         <clipPath id={`${uid}-clip`}>
@@ -548,48 +598,41 @@ export function RealisticEarthIcon({ className = 'w-8 h-8' }: LegalIconProps) {
       <circle cx="18" cy="18" r="15.4" fill="#38bdf8" fillOpacity="0.16" />
 
       <g clipPath={`url(#${uid}-clip)`}>
-        {/* Deep spherical ocean */}
+        {/* Deep spherical ocean (fixed relative to sunlight) */}
         <circle cx="18" cy="18" r="14.5" fill={`url(#${uid}-ocean)`} />
 
-        {/* Americas & Atlantic landmass */}
-        <path
-          d="M7.5 8.5C10.2 7.2 13.6 7.8 14.8 9.8C15.8 11.4 13.9 13.1 13.4 14.6C12.8 16.4 15.6 17.6 16.2 19.8C16.8 22.1 14.8 25.8 12.6 26.8C10.9 27.6 9.8 25.3 9.2 22.8C8.5 20.1 6.4 18.2 6.2 15.1C6 12.4 5.9 9.3 7.5 8.5Z"
-          fill={`url(#${uid}-land)`}
-        />
+        {/* 23.5-degree axial tilt for spinning surface layers */}
+        <g transform="rotate(-23.5 18 18)">
+          {/* Spinning continents (eastward rotation: -40 -> 0 seamless loop) */}
+          <motion.g
+            initial={{ x: 0 }}
+            animate={{ x: [0, 40] }}
+            transition={{ duration: 9, repeat: Infinity, ease: 'linear' }}
+          >
+            {renderLandmasses(-40)}
+            {renderLandmasses(0)}
+          </motion.g>
 
-        {/* Afro-Eurasia & Saharan warm highland */}
-        <path
-          d="M19.8 7.2C23.1 6.6 27.4 8.2 29.4 11.4C31.2 14.3 30.2 18.6 27.8 20.8C25.8 22.6 24.4 25.4 22.2 25.8C20.2 26.1 19.2 23.1 19.6 20.4C19.9 18.4 18.1 16.8 18.2 14.6C18.3 12.2 17.6 7.7 19.8 7.2Z"
-          fill={`url(#${uid}-land)`}
-        />
-        <path
-          d="M21.4 13.8C23.2 13.2 25.6 13.9 26.4 15.4C26.9 16.4 25.4 17.6 23.6 17.6C21.8 17.6 20.2 14.2 21.4 13.8Z"
-          fill="#eab308"
-          fillOpacity="0.45"
-        />
+          {/* Slightly faster atmospheric cloud drift */}
+          <motion.g
+            initial={{ x: 0 }}
+            animate={{ x: [0, 40] }}
+            transition={{ duration: 6.5, repeat: Infinity, ease: 'linear' }}
+          >
+            {renderClouds(-40)}
+            {renderClouds(0)}
+          </motion.g>
 
-        {/* Polar ice cap & wispy cloud bands */}
-        <ellipse cx="18" cy="4.8" rx="7.5" ry="2.2" fill="#f8fafc" fillOpacity="0.72" />
-        <path
-          d="M6.5 12.8C9.8 11.6 14.2 12.1 17.6 13.2M15.4 21.6C19.2 20.4 24.4 21 28.4 22.6"
-          stroke="#ffffff"
-          strokeOpacity="0.52"
-          strokeWidth="1.6"
-          strokeLinecap="round"
-        />
-        <path
-          d="M11.2 9.4C13.8 8.9 16.4 9.2 19.2 9.8"
-          stroke="#ffffff"
-          strokeOpacity="0.38"
-          strokeWidth="1.2"
-          strokeLinecap="round"
-        />
+          {/* Tilted polar ice caps */}
+          <ellipse cx="18" cy="4.6" rx="7.5" ry="2.1" fill="#f8fafc" fillOpacity="0.74" />
+          <ellipse cx="18" cy="31.5" rx="6.2" ry="1.6" fill="#f8fafc" fillOpacity="0.55" />
+        </g>
 
-        {/* Day-to-night spherical terminator shadow */}
+        {/* Fixed day-to-night spherical terminator shadow */}
         <circle cx="18" cy="18" r="14.5" fill={`url(#${uid}-shade)`} />
       </g>
 
-      {/* Crisp atmospheric glass edge */}
+      {/* Crisp atmospheric glass edge & sunlight glint */}
       <circle cx="18" cy="18" r="14.5" stroke="#bae6fd" strokeOpacity="0.45" strokeWidth="0.8" />
       <path
         d="M8.8 11.4C10.8 8.4 14.2 6.8 17.8 6.8"
