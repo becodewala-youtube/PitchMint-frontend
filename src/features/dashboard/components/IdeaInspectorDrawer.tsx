@@ -5,13 +5,12 @@ import {
   ArrowRight,
   Calendar,
   CheckCircle2,
-  FileText,
   Layout,
-  MessageSquare,
   Star,
   Users,
   X,
 } from 'lucide-react';
+import { RealisticDeckIcon, RealisticPitchArenaIcon } from './DashboardIcons';
 import type { Idea } from '@/features/ideas/store/ideaSlice';
 import ShimmerButton from '@/shared/components/ui/ShimmerButton';
 import {
@@ -135,25 +134,29 @@ export const IdeaInspectorDrawer = ({ idea, onClose }: IdeaInspectorDrawerProps)
                     {
                       label: deliverables.deck ? 'View Pitch Deck' : 'Create Pitch Deck',
                       ready: deliverables.deck,
-                      icon: FileText,
+                      icon: RealisticDeckIcon,
+                      iconClass: '',
                       route: `/pitch-deck/${idea._id}`,
                     },
                     {
                       label: deliverables.canvas ? 'View Canvas' : 'Build Canvas',
                       ready: deliverables.canvas,
                       icon: Layout,
+                      iconClass: 'text-emerald-400',
                       route: `/canvas/${idea._id}`,
                     },
                     {
                       label: deliverables.competitors ? 'View SWOT' : 'Run SWOT',
                       ready: deliverables.competitors,
                       icon: Users,
+                      iconClass: 'text-amber-400',
                       route: `/competitors/${idea._id}`,
                     },
                     {
                       label: deliverables.arena ? 'Revisit Arena' : 'Start Practice',
                       ready: deliverables.arena,
-                      icon: MessageSquare,
+                      icon: RealisticPitchArenaIcon,
+                      iconClass: '',
                       route: `/pitch-simulator/${idea._id}`,
                     },
                   ].map((item) => (
@@ -164,7 +167,7 @@ export const IdeaInspectorDrawer = ({ idea, onClose }: IdeaInspectorDrawerProps)
                       className="p-3 rounded-xl bg-[#141414] hover:bg-[#1a1a22] border border-white/10 hover:border-[#7c3aed]/40 text-left transition-all cursor-pointer flex items-center justify-between gap-2"
                     >
                       <span className="flex items-center gap-2 text-gray-200 font-medium truncate">
-                        <item.icon className="w-3.5 h-3.5 text-[#a78bfa] shrink-0" />
+                        <item.icon className={`w-4 h-4 shrink-0 ${item.iconClass}`} />
                         <span className="truncate">{item.label}</span>
                       </span>
                       {item.ready && (

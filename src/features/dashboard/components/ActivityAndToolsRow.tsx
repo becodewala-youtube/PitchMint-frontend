@@ -3,14 +3,18 @@ import { motion } from 'framer-motion';
 import {
   ArrowRight,
   Brain,
-  Crown,
-  FileText,
-  History as HistoryIcon,
   MessageSquare,
   Target,
   TrendingUp,
   Users,
 } from 'lucide-react';
+import {
+  RealisticBrainIcon,
+  RealisticCrownIcon,
+  RealisticDeckIcon,
+  RealisticPitchArenaIcon,
+  RealisticStopwatchIcon,
+} from './DashboardIcons';
 import type { HistoryItem } from '../store/historySlice';
 import { ROUTES } from '@/app/router/routes.config';
 
@@ -44,28 +48,28 @@ export const ActivityAndToolsRow = ({
     {
       title: 'Submit New Idea',
       subtitle: 'Instant AI scoring',
-      icon: Brain,
+      icon: RealisticBrainIcon,
       badge: 'Popular',
       onClick: () => navigate(ROUTES.PROTECTED.SUBMIT_IDEA),
     },
     {
       title: 'View Saved Ideas',
       subtitle: 'Decks & canvases',
-      icon: FileText,
+      icon: RealisticDeckIcon,
       badge: null,
       onClick: () => navigate(ROUTES.PROTECTED.SAVED_IDEAS),
     },
     {
       title: 'Pitch Arena',
       subtitle: 'Rehearse VC Q&A',
-      icon: MessageSquare,
+      icon: RealisticPitchArenaIcon,
       badge: null,
       onClick: () => navigate(ROUTES.PROTECTED.PITCH_SIMULATOR),
     },
     {
       title: 'Investor Directory',
       subtitle: isPremium ? 'Browse curated VCs' : 'Unlock VC contacts',
-      icon: Crown,
+      icon: RealisticCrownIcon,
       badge: isPremium ? 'Unlocked' : 'Pro',
       onClick: () => (isPremium ? navigate(ROUTES.PROTECTED.INVESTORS) : onOpenUpgrade()),
     },
@@ -85,8 +89,8 @@ export const ActivityAndToolsRow = ({
       >
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-[#141414] border border-white/10 flex items-center justify-center">
-              <HistoryIcon className="w-4 h-4 text-[#a78bfa]" />
+            <div className="w-9 h-9 rounded-xl bg-[#141418] border border-white/10 flex items-center justify-center shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)]">
+              <RealisticStopwatchIcon className="w-5 h-5" />
             </div>
             <div>
               <h2 className="text-[16px] font-semibold text-white tracking-tight">
@@ -177,8 +181,8 @@ export const ActivityAndToolsRow = ({
               className="group p-3.5 rounded-xl bg-[#141414] hover:bg-[#1a1a22] border border-white/10 hover:border-[#7c3aed]/40 text-left transition-all duration-200 cursor-pointer flex flex-col justify-between gap-2.5"
             >
               <div className="flex items-center justify-between gap-2">
-                <div className="w-8 h-8 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center group-hover:scale-105 transition-transform">
-                  <tool.icon className="w-4 h-4 text-[#a78bfa]" />
+                <div className="w-9 h-9 rounded-xl bg-[#18181f] border border-white/10 flex items-center justify-center shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] group-hover:scale-105 transition-transform">
+                  <tool.icon className="w-5 h-5" />
                 </div>
                 {tool.badge && (
                   <span

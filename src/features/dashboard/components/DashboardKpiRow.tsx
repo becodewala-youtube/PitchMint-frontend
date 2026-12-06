@@ -1,4 +1,10 @@
-import { Brain, FileText, Star, CreditCard, ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
+import {
+  RealisticBrainIcon,
+  RealisticCreditsCardIcon,
+  RealisticDeckIcon,
+  RealisticGoldStarIcon,
+} from './DashboardIcons';
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import NumberTicker from '@/shared/components/ui/NumberTicker';
@@ -50,7 +56,7 @@ export const DashboardKpiRow = ({ stats, credits }: DashboardKpiRowProps) => {
       >
         <div className="min-w-0">
           <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-gray-400">
-            <Brain className="w-3.5 h-3.5 text-[#a78bfa]" />
+            <RealisticBrainIcon className="w-4 h-4 shrink-0" />
             <span>Total Ideas</span>
           </div>
           <div className="text-[26px] font-bold tracking-tight text-white mt-1.5 leading-none">
@@ -77,7 +83,7 @@ export const DashboardKpiRow = ({ stats, credits }: DashboardKpiRowProps) => {
       >
         <div className="min-w-0">
           <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-gray-400">
-            <Star className="w-3.5 h-3.5 text-amber-400" />
+            <RealisticGoldStarIcon className="w-4 h-4 shrink-0" />
             <span>Average Score</span>
           </div>
           <div className="flex items-baseline gap-2 mt-1.5">
@@ -111,7 +117,7 @@ export const DashboardKpiRow = ({ stats, credits }: DashboardKpiRowProps) => {
       >
         <div className="min-w-0">
           <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-gray-400">
-            <FileText className="w-3.5 h-3.5 text-blue-400" />
+            <RealisticDeckIcon className="w-4 h-4 shrink-0" />
             <span>Pitch Decks</span>
           </div>
           <div className="flex items-baseline gap-1.5 mt-1.5">
@@ -154,7 +160,7 @@ export const DashboardKpiRow = ({ stats, credits }: DashboardKpiRowProps) => {
       >
         <div className="min-w-0">
           <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-gray-400">
-            <CreditCard className="w-3.5 h-3.5 text-cyan-400" />
+            <RealisticCreditsCardIcon className="w-4 h-4 shrink-0" />
             <span>Active Credits</span>
           </div>
           <div className="text-[26px] font-bold tracking-tight text-white mt-1.5 leading-none">

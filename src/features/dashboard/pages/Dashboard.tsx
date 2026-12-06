@@ -20,14 +20,16 @@ import UpgradeModal from '@/features/credits/components/UpgradeModal';
 import {
   AlertCircle,
   ArrowRight,
-  Brain,
   Crown,
   Plus,
   RefreshCw,
   Search,
-  Sparkles,
   Zap,
 } from 'lucide-react';
+import {
+  RealisticBrainIcon,
+  RealisticHeroEmblem,
+} from '@/features/dashboard/components/DashboardIcons';
 import { motion } from 'framer-motion';
 import { computePortfolioStats } from '../utils/dashboardMetrics';
 
@@ -116,8 +118,8 @@ const Dashboard = () => {
           transition={{ duration: 0.45, ease: 'easeOut' }}
         >
           <div className="flex items-center gap-4">
-            <div className="w-12 h-12 rounded-2xl bg-[#0a0a0a] border border-white/10 flex items-center justify-center shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] shrink-0">
-              <Sparkles className="w-5 h-5 text-[#a78bfa]" />
+            <div className="w-12 h-12 rounded-2xl bg-[#0e0e13] border border-white/10 flex items-center justify-center shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08)] shrink-0">
+              <RealisticHeroEmblem className="w-7 h-7" />
             </div>
 
             <div>
@@ -229,8 +231,8 @@ const Dashboard = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.2, ease: 'easeOut' }}
             >
-              <div className="w-14 h-14 rounded-2xl bg-[#7c3aed]/15 border border-[#7c3aed]/30 flex items-center justify-center mx-auto mb-5">
-                <Brain className="w-7 h-7 text-[#a78bfa]" />
+              <div className="w-14 h-14 rounded-2xl bg-[#14141a] border border-white/10 flex items-center justify-center shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] mx-auto mb-5">
+                <RealisticBrainIcon className="w-8 h-8" />
               </div>
               <h2 className="text-[22px] font-semibold text-white tracking-tight mb-2">
                 Ready to validate your first idea?
