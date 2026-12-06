@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { useAppDispatch } from '@/shared/hooks';
 import { getIdea } from '@/features/ideas/store/ideaSlice';
+import { updateUserCredits } from '@/features/auth/store/authSlice';
 import { RootState } from '@/app/store';
 
 import api from '@/shared/lib/api';
@@ -21,6 +22,7 @@ import {
   Zap 
 } from 'lucide-react';
 import CompetitorAnalysisSkeleton from '@/features/competitors/components/CompetitorSkeleton';
+import InsufficientCreditsModal from '@/features/credits/components/InsufficientCreditsModal';
 import BackButton from '@/shared/components/ui/BackButton';
 import { getIdeaDeliverables } from '@/features/dashboard/utils/dashboardMetrics';
 
@@ -51,6 +53,11 @@ const IdeaCompetitors = () => {
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [creditError, setCreditError] = useState<{
+    show: boolean;
+    creditsRequired: number;
+    creditsAvailable: number;
+  } | null>(null);
 
   useEffect(() => {
     if (id && (!idea || idea._id !== id)) {
@@ -70,10 +77,11 @@ const IdeaCompetitors = () => {
     try {
       setLoading(true);
       setError(null);
+      setCreditError(null);
       
       const response = await api.post(
         `/api/competitors/analyze/${id}`,
-        { forceRefresh },
+        { regenerate: forceRefresh },
         {
           headers: {
             Authorization: `Bearer ${token}`
@@ -82,12 +90,28 @@ const IdeaCompetitors = () => {
       );
 
       setAnalysis(response.data.competitorAnalysis);
+      if (typeof response.data?.userCredits === 'number') {
+        dispatch(updateUserCredits(response.data.userCredits));
+      }
     } catch (err: unknown) {
-      setError(getErrorMessage(err, 'Failed to analyze competitors'));
+      const apiErr = err as ApiError;
+      if (apiErr.response?.status === 402) {
+        setCreditError({
+          show: true,
+          creditsRequired: apiErr.response.data?.creditsRequired ?? 1,
+          creditsAvailable: apiErr.response.data?.creditsAvailable ?? 0,
+        });
+      } else {
+        setError(getErrorMessage(err, 'Failed to analyze competitors'));
+      }
     } finally {
       setLoading(false);
     }
-  }, [id, ideaLoading, loading, token]);
+  }, [id, ideaLoading, loading, token, dispatch]);
+
+  const handleCloseCreditModal = () => {
+    setCreditError(null);
+  };
 
   useEffect(() => {
     if (!idea || loading) return;
@@ -292,6 +316,13 @@ const IdeaCompetitors = () => {
           </>
         )}
       </div>
+
+      <InsufficientCreditsModal
+        isOpen={creditError?.show || false}
+        onClose={handleCloseCreditModal}
+        creditsRequired={creditError?.creditsRequired || 0}
+        creditsAvailable={creditError?.creditsAvailable || 0}
+      />
     </div>
   );
 };

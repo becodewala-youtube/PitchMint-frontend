@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useSelector } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
 import { useAppDispatch } from '@/shared/hooks';
 import { RootState } from '@/app/store';
 
@@ -23,8 +24,10 @@ import {
   Sparkles
 } from 'lucide-react';
 import api from '@/shared/lib/api';
-import { loadUser } from '@/features/auth/store/authSlice';
+import { loadUser, logout } from '@/features/auth/store/authSlice';
 import { getUserInitials } from '@/shared/utils/userAvatar.util';
+import { validatePasswordChange } from '@/shared/utils/password.util';
+import { getErrorMessage } from '@/shared/utils/error.util';
 import BackButton from '@/shared/components/ui/BackButton';
 
 interface CreditTransaction {
@@ -36,10 +39,12 @@ interface CreditTransaction {
 }
 
 const Profile = () => {
+  const [showCurrentPassword, setShowCurrentPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const { user } = useSelector((state: RootState) => state.auth);
   const dispatch = useAppDispatch();
+  const navigate = useNavigate();
 
   const [activeTab, setActiveTab] = useState('profile');
   const [loading, setLoading] = useState(false);
@@ -100,23 +105,10 @@ const Profile = () => {
     setError('');
     setSuccess('');
 
-    if (profileData.newPassword && profileData.newPassword !== profileData.confirmPassword) {
-      setError('New passwords do not match');
-      setLoading(false);
-      setTimeout(() => setError(''), 3000);
-      return;
-    }
-
     try {
-      const updateData: Record<string, string> = {
+      const response = await api.put('/api/auth/user', {
         name: profileData.name,
-      };
-
-      if (profileData.newPassword) {
-        updateData.password = profileData.newPassword;
-      }
-
-      const response = await api.put('/api/auth/user', updateData);
+      });
 
       if (response.data.emailVerificationRequired) {
         setSuccess('Profile updated. Please verify your new email address.');
@@ -124,6 +116,39 @@ const Profile = () => {
         setSuccess('Profile updated successfully');
         dispatch(loadUser());
       }
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, 'Failed to update profile'));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handlePasswordUpdate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    setSuccess('');
+
+    const validation = validatePasswordChange({
+      currentPassword: profileData.currentPassword,
+      newPassword: profileData.newPassword,
+      confirmPassword: profileData.confirmPassword,
+    });
+
+    if (!validation.valid || !validation.trimmedNewPassword) {
+      setError(validation.error || 'Please check your password inputs');
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      await api.put('/api/auth/user', {
+        currentPassword: profileData.currentPassword,
+        password: validation.trimmedNewPassword,
+      });
+
+      const passwordChangedNotice =
+        'Password updated successfully. Please sign in again with your new password.';
 
       setProfileData(prev => ({
         ...prev,
@@ -131,8 +156,18 @@ const Profile = () => {
         newPassword: '',
         confirmPassword: ''
       }));
+      setShowCurrentPassword(false);
+      setShowNewPassword(false);
+      setShowConfirmPassword(false);
+      setSuccess(passwordChangedNotice);
+
+      navigate('/signin', {
+        replace: true,
+        state: { message: passwordChangedNotice },
+      });
+      dispatch(logout(passwordChangedNotice));
     } catch (err: unknown) {
-      setError(getErrorMessage(err, 'Failed to update profile'));
+      setError(getErrorMessage(err, 'Failed to update password'));
     } finally {
       setLoading(false);
     }
@@ -411,23 +446,59 @@ const Profile = () => {
                     </div>
                   </div>
                 ) : (
-                  <form onSubmit={handleProfileUpdate} className="space-y-4">
+                  <form onSubmit={handlePasswordUpdate} noValidate className="space-y-4">
                     <div className="space-y-3">
                       <div className="relative">
-                        <label className="block text-[11px] font-medium text-gray-300 mb-1.5">
+                        <label
+                          htmlFor="current-password"
+                          className="block text-[11px] font-medium text-gray-300 mb-1.5"
+                        >
+                          Current Password
+                        </label>
+                        <input
+                          id="current-password"
+                          name="currentPassword"
+                          type={showCurrentPassword ? 'text' : 'password'}
+                          value={profileData.currentPassword}
+                          onChange={(e) => setProfileData(prev => ({ ...prev, currentPassword: e.target.value }))}
+                          className="w-full px-3 py-2 text-[12px] rounded-xl border border-white/10 bg-[#141414] text-white focus:border-[#7c3aed] focus:ring-1 focus:ring-[#7c3aed]/30 outline-none transition-all pr-10"
+                          placeholder="Enter current password"
+                          autoComplete="current-password"
+                          required
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowCurrentPassword(prev => !prev)}
+                          aria-label={showCurrentPassword ? 'Hide current password' : 'Show current password'}
+                          className="absolute right-3 top-[32px] text-gray-400 hover:text-gray-200 cursor-pointer"
+                          tabIndex={-1}
+                        >
+                          {showCurrentPassword ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                        </button>
+                      </div>
+
+                      <div className="relative">
+                        <label
+                          htmlFor="new-password"
+                          className="block text-[11px] font-medium text-gray-300 mb-1.5"
+                        >
                           New Password
                         </label>
                         <input
+                          id="new-password"
+                          name="newPassword"
                           type={showNewPassword ? 'text' : 'password'}
                           value={profileData.newPassword}
                           onChange={(e) => setProfileData(prev => ({ ...prev, newPassword: e.target.value }))}
                           className="w-full px-3 py-2 text-[12px] rounded-xl border border-white/10 bg-[#141414] text-white focus:border-[#7c3aed] focus:ring-1 focus:ring-[#7c3aed]/30 outline-none transition-all pr-10"
                           placeholder="Enter new password"
                           autoComplete="new-password"
+                          required
                         />
                         <button
                           type="button"
                           onClick={() => setShowNewPassword(prev => !prev)}
+                          aria-label={showNewPassword ? 'Hide new password' : 'Show new password'}
                           className="absolute right-3 top-[32px] text-gray-400 hover:text-gray-200 cursor-pointer"
                           tabIndex={-1}
                         >
@@ -436,31 +507,42 @@ const Profile = () => {
                       </div>
 
                       <div className="relative">
-                        <label className="block text-[11px] font-medium text-gray-300 mb-1.5">
+                        <label
+                          htmlFor="confirm-password"
+                          className="block text-[11px] font-medium text-gray-300 mb-1.5"
+                        >
                           Confirm New Password
                         </label>
                         <input
+                          id="confirm-password"
+                          name="confirmPassword"
                           type={showConfirmPassword ? 'text' : 'password'}
                           value={profileData.confirmPassword}
                           onChange={(e) => setProfileData(prev => ({ ...prev, confirmPassword: e.target.value }))}
                           className="w-full px-3 py-2 text-[12px] rounded-xl border border-white/10 bg-[#141414] text-white focus:border-[#7c3aed] focus:ring-1 focus:ring-[#7c3aed]/30 outline-none transition-all pr-10"
                           placeholder="Confirm new password"
                           autoComplete="new-password"
+                          required
                         />
                         <button
                           type="button"
                           onClick={() => setShowConfirmPassword(prev => !prev)}
+                          aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
                           className="absolute right-3 top-[32px] text-gray-400 hover:text-gray-200 cursor-pointer"
                           tabIndex={-1}
                         >
                           {showConfirmPassword ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                         </button>
                       </div>
+
+                      <p className="text-[10px] text-gray-500 leading-relaxed">
+                        Password must be at least 8 characters and include uppercase, lowercase, number, and special character (@$!%*?&amp;). Updating your password will sign you out across sessions.
+                      </p>
                     </div>
 
                     <button
                       type="submit"
-                      disabled={loading || !profileData.newPassword}
+                      disabled={loading}
                       className="btn-primary w-full flex items-center justify-center gap-2 py-2.5 px-4 text-[12px] font-semibold text-white bg-[#7c3aed] hover:bg-[#6d28d9] rounded-xl border-b-[4px] border-[#3904a6] hover:translate-y-[2px] active:translate-y-[4px] active:border-b-0 transition-all duration-150 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:border-b-[4px] shadow-[0_10px_20px_-5px_rgba(124,58,237,0.3)]"
                     >
                       {loading ? (

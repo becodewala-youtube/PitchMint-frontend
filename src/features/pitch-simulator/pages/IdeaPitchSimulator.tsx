@@ -3,11 +3,13 @@ import { useParams, Link } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { useAppDispatch } from '@/shared/hooks';
 import { getIdea } from '@/features/ideas/store/ideaSlice';
+import { updateUserCredits } from '@/features/auth/store/authSlice';
 import { RootState } from '@/app/store';
 
 import api from '@/shared/lib/api';
 
 import ArenaSkeleton from '@/features/pitch-simulator/components/ArenaSkeleton';
+import InsufficientCreditsModal from '@/features/credits/components/InsufficientCreditsModal';
 import { AlertCircle, MessageSquare, Send, RefreshCw, ChevronLeft, ChevronRight, Star, CheckCircle2, Play, Sparkles, Target, Zap } from 'lucide-react';
 import { motion } from 'framer-motion';
 import BackButton from '@/shared/components/ui/BackButton';
@@ -42,6 +44,11 @@ const IdeaPitchSimulator = () => {
   const [loading, setLoading] = useState(false);
   const [isEvaluating, setIsEvaluating] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [creditError, setCreditError] = useState<{
+    show: boolean;
+    creditsRequired: number;
+    creditsAvailable: number;
+  } | null>(null);
 
   useEffect(() => {
     const loadIdeaData = async () => {
@@ -97,6 +104,7 @@ const IdeaPitchSimulator = () => {
     try {
       setLoading(true);
       setError(null);
+      setCreditError(null);
       setQuestions([]);
       setCurrentQuestion(null);
       setFeedback(null);
@@ -114,6 +122,10 @@ const IdeaPitchSimulator = () => {
         }
       );
 
+      if (typeof response.data?.userCredits === 'number') {
+        dispatch(updateUserCredits(response.data.userCredits));
+      }
+
       if (response.data.pitchSimulation?.questions) {
         const newQuestions = response.data.pitchSimulation.questions;
         setQuestions(newQuestions);
@@ -125,10 +137,23 @@ const IdeaPitchSimulator = () => {
         }
       }
     } catch (err: unknown) {
-      setError(getErrorMessage(err, 'Failed to simulate pitch'));
+      const apiErr = err as ApiError;
+      if (apiErr.response?.status === 402) {
+        setCreditError({
+          show: true,
+          creditsRequired: apiErr.response.data?.creditsRequired ?? 1,
+          creditsAvailable: apiErr.response.data?.creditsAvailable ?? 0,
+        });
+      } else {
+        setError(getErrorMessage(err, 'Failed to simulate pitch'));
+      }
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleCloseCreditModal = () => {
+    setCreditError(null);
   };
 
   const handleAnswer = async (e?: React.FormEvent) => {
@@ -599,6 +624,13 @@ const IdeaPitchSimulator = () => {
           </motion.div>
         )}
       </div>
+
+      <InsufficientCreditsModal
+        isOpen={creditError?.show || false}
+        onClose={handleCloseCreditModal}
+        creditsRequired={creditError?.creditsRequired || 0}
+        creditsAvailable={creditError?.creditsAvailable || 0}
+      />
     </div>
   );
 };

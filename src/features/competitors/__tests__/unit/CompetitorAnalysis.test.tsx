@@ -21,6 +21,7 @@ describe('CompetitorAnalysis', () => {
 
   const mockAnalysisResponse = {
     data: {
+      userCredits: 6,
       summary: 'Strong growth in consumer fintech sector with high digital adoption.',
       competitors: [
         {
@@ -72,14 +73,14 @@ describe('CompetitorAnalysis', () => {
     expect(submitBtn).not.toBeDisabled();
   });
 
-  it('successfully analyzes competitors and displays results with SWOT grid', async () => {
+  it('successfully analyzes competitors, displays results with SWOT grid, and syncs userCredits', async () => {
     vi.mocked(api.post).mockResolvedValueOnce(mockAnalysisResponse);
 
-    renderWithProviders(<CompetitorAnalysis />, {
+    const { store } = renderWithProviders(<CompetitorAnalysis />, {
       preloadedState: {
         auth: {
           token: 'valid-token',
-          user: null,
+          user: { _id: 'u-1', name: 'Test', email: 'test@example.com', credits: 10, isPremium: false },
           isAuthenticated: true,
           loading: false,
           error: null,
@@ -104,6 +105,8 @@ describe('CompetitorAnalysis', () => {
     await waitFor(() => {
       expect(screen.getByText('Analysis Complete!')).toBeInTheDocument();
     });
+
+    expect(store.getState().auth.user?.credits).toBe(6);
 
     expect(screen.getByText('1 Competitors Found')).toBeInTheDocument();
     expect(screen.getByText('Market Overview')).toBeInTheDocument();

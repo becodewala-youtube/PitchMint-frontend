@@ -46,7 +46,28 @@ api.interceptors.response.use(
       error.requestId = reqId as string;
     }
 
-    if (error.response && error.response.status === 401) {
+    const requestUrl = (error.config?.url || '').split('?')[0];
+    const requestMethod = (error.config?.method || '').toLowerCase();
+    const responseData = error.response?.data as
+      | { emailNotVerified?: boolean; message?: string }
+      | undefined;
+
+    const isUnverifiedSignInError =
+      requestUrl.endsWith('/api/auth/signin') && Boolean(responseData?.emailNotVerified);
+
+    // A wrong current password returns 401 from updateUserProfile while the JWT itself remains valid.
+    // Revoked/invalid tokens still return 401 with distinct messages and must continue clearing auth.
+    const isIncorrectCurrentPasswordError =
+      requestUrl.endsWith('/api/auth/user') &&
+      requestMethod === 'put' &&
+      responseData?.message === 'Incorrect current password';
+
+    if (
+      error.response &&
+      error.response.status === 401 &&
+      !isUnverifiedSignInError &&
+      !isIncorrectCurrentPasswordError
+    ) {
       localStorage.removeItem('token');
       if (unauthorizedCallback) {
         unauthorizedCallback();

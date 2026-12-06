@@ -9,6 +9,7 @@ import ideaReducer, {
   generatePitchDeck,
   generateCanvas,
 } from '@/features/ideas/store/ideaSlice';
+import authReducer, { updateUserCredits } from '@/features/auth/store/authSlice';
 import api from '@/shared/lib/api';
 
 vi.mock('@/shared/lib/api', () => ({
@@ -233,7 +234,32 @@ describe('ideaSlice reducer & async thunks', () => {
   });
 
   describe('generatePitchDeck thunk', () => {
-    it('generates pitch deck, updates currentIdea and decrements credits', async () => {
+    it('generates pitch deck, updates currentIdea, and syncs authoritative userCredits from backend', async () => {
+      const dispatch = vi.fn();
+      const getState = vi.fn(() => ({
+        auth: { token: 'token', user: { credits: 5 } },
+      }));
+      const updatedIdea = {
+        ...sampleIdea,
+        userCredits: 2,
+        pitchDeckContent: { problem: 'Big problem', solution: 'Great solution' },
+      };
+      (api.post as any).mockResolvedValueOnce({ data: updatedIdea });
+
+      const result = await generatePitchDeck('idea-1')(dispatch, getState, undefined);
+
+      expect(api.post).toHaveBeenCalledWith('/api/pitchdeck/idea-1', {});
+      expect(dispatch).toHaveBeenCalledWith(updateUserCredits(2));
+      expect(result.type).toBe('idea/generatePitchDeck/fulfilled');
+
+      const nextState = ideaReducer(initialState, {
+        type: generatePitchDeck.fulfilled.type,
+        payload: updatedIdea,
+      });
+      expect(nextState.currentIdea).toEqual(updatedIdea);
+    });
+
+    it('does not decrement credits locally when backend omits userCredits in generatePitchDeck', async () => {
       const dispatch = vi.fn();
       const getState = vi.fn(() => ({
         auth: { token: 'token', user: { credits: 5 } },
@@ -246,15 +272,16 @@ describe('ideaSlice reducer & async thunks', () => {
 
       const result = await generatePitchDeck('idea-1')(dispatch, getState, undefined);
 
-      expect(api.post).toHaveBeenCalledWith('/api/pitchdeck/idea-1', {});
-      expect(dispatch).toHaveBeenCalled();
       expect(result.type).toBe('idea/generatePitchDeck/fulfilled');
+      expect(dispatch).not.toHaveBeenCalledWith(
+        expect.objectContaining({ type: updateUserCredits.type })
+      );
 
-      const nextState = ideaReducer(initialState, {
-        type: generatePitchDeck.fulfilled.type,
-        payload: updatedIdea,
-      });
-      expect(nextState.currentIdea).toEqual(updatedIdea);
+      const authState = authReducer(
+        { user: { _id: 'u1', name: 'A', email: 'a@b.com', credits: 5, isPremium: false }, token: 't', isAuthenticated: true, loading: false, error: null },
+        updateUserCredits(10)
+      );
+      expect(authState.user?.credits).toBe(10);
     });
 
     it('handles 402 insufficient credits in generatePitchDeck', async () => {
@@ -281,7 +308,32 @@ describe('ideaSlice reducer & async thunks', () => {
   });
 
   describe('generateCanvas thunk', () => {
-    it('generates canvas, updates currentIdea and decrements credits', async () => {
+    it('generates canvas, updates currentIdea, and syncs authoritative userCredits from backend', async () => {
+      const dispatch = vi.fn();
+      const getState = vi.fn(() => ({
+        auth: { token: 'token', user: { credits: 5 } },
+      }));
+      const updatedIdea = {
+        ...sampleIdea,
+        userCredits: 5,
+        canvasContent: { problem: 'Problem canvas', solution: 'Solution canvas' },
+      };
+      (api.post as any).mockResolvedValueOnce({ data: updatedIdea });
+
+      const result = await generateCanvas('idea-1')(dispatch, getState, undefined);
+
+      expect(api.post).toHaveBeenCalledWith('/api/canvas/idea-1', {});
+      expect(dispatch).toHaveBeenCalledWith(updateUserCredits(5));
+      expect(result.type).toBe('idea/generateCanvas/fulfilled');
+
+      const nextState = ideaReducer(initialState, {
+        type: generateCanvas.fulfilled.type,
+        payload: updatedIdea,
+      });
+      expect(nextState.currentIdea).toEqual(updatedIdea);
+    });
+
+    it('does not decrement credits locally when backend omits userCredits in generateCanvas', async () => {
       const dispatch = vi.fn();
       const getState = vi.fn(() => ({
         auth: { token: 'token', user: { credits: 5 } },
@@ -294,14 +346,10 @@ describe('ideaSlice reducer & async thunks', () => {
 
       const result = await generateCanvas('idea-1')(dispatch, getState, undefined);
 
-      expect(api.post).toHaveBeenCalledWith('/api/canvas/idea-1', {});
       expect(result.type).toBe('idea/generateCanvas/fulfilled');
-
-      const nextState = ideaReducer(initialState, {
-        type: generateCanvas.fulfilled.type,
-        payload: updatedIdea,
-      });
-      expect(nextState.currentIdea).toEqual(updatedIdea);
+      expect(dispatch).not.toHaveBeenCalledWith(
+        expect.objectContaining({ type: updateUserCredits.type })
+      );
     });
 
     it('handles 402 insufficient credits in generateCanvas', async () => {

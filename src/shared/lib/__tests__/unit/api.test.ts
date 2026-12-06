@@ -1,5 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import api from '@/shared/lib/api';
+import axios from 'axios';
+import api, { onUnauthorized } from '@/shared/lib/api';
+import { normalizeApiBaseUrl } from '@/config/constants';
 
 describe('API Client & Interceptors (api.ts)', () => {
   beforeEach(() => {
@@ -11,8 +13,26 @@ describe('API Client & Interceptors (api.ts)', () => {
     localStorage.clear();
   });
 
-  it('has base URL set to API_URL', () => {
+  it('has base URL set to API_URL without trailing /api suffix', () => {
     expect(api.defaults.baseURL).toBeDefined();
+    expect(api.defaults.baseURL).not.toMatch(/\/api\/?$/i);
+  });
+
+  it('normalizes origin-only, trailing /api, and HTTPS API base URLs to a single /api prefix with Axios getUri()', () => {
+    const cases = [
+      { input: undefined, expected: 'http://localhost:5000/api/auth/signin' },
+      { input: 'http://localhost:5000', expected: 'http://localhost:5000/api/auth/signin' },
+      { input: 'http://localhost:5000/', expected: 'http://localhost:5000/api/auth/signin' },
+      { input: 'http://localhost:5000/api', expected: 'http://localhost:5000/api/auth/signin' },
+      { input: 'http://localhost:5000/api/', expected: 'http://localhost:5000/api/auth/signin' },
+      { input: 'https://api.pitchmint.app', expected: 'https://api.pitchmint.app/api/auth/signin' },
+      { input: 'https://api.pitchmint.app/api', expected: 'https://api.pitchmint.app/api/auth/signin' },
+    ];
+
+    for (const { input, expected } of cases) {
+      const client = axios.create({ baseURL: normalizeApiBaseUrl(input) });
+      expect(client.getUri({ url: '/api/auth/signin' })).toBe(expected);
+    }
   });
 
   it('attaches Authorization header if token exists in localStorage', async () => {
@@ -69,6 +89,71 @@ describe('API Client & Interceptors (api.ts)', () => {
 
     await expect(responseInterceptor.rejected(error401)).rejects.toEqual(error401);
     expect(localStorage.getItem('token')).toBeNull();
+  });
+
+  it('does not clear localStorage token on /api/auth/signin 401 with emailNotVerified', async () => {
+    localStorage.setItem('token', 'existing-token');
+
+    const responseInterceptor = (api.interceptors.response as any).handlers[0];
+    const unverifiedError = {
+      config: { url: '/api/auth/signin' },
+      response: {
+        status: 401,
+        data: {
+          message: 'Please verify your email before logging in',
+          emailNotVerified: true,
+          email: 'unverified@example.com',
+        },
+      },
+    };
+
+    await expect(responseInterceptor.rejected(unverifiedError)).rejects.toEqual(unverifiedError);
+    expect(localStorage.getItem('token')).toBe('existing-token');
+  });
+
+  it('does not clear localStorage token or invoke onUnauthorized when PUT /api/auth/user returns Incorrect current password 401', async () => {
+    localStorage.setItem('token', 'valid-session-token');
+    const unauthorizedSpy = vi.fn();
+    onUnauthorized(unauthorizedSpy);
+
+    const responseInterceptor = (api.interceptors.response as any).handlers[0];
+    const wrongPasswordError = {
+      config: { url: '/api/auth/user', method: 'put' },
+      response: {
+        status: 401,
+        data: {
+          success: false,
+          message: 'Incorrect current password',
+        },
+      },
+    };
+
+    await expect(responseInterceptor.rejected(wrongPasswordError)).rejects.toEqual(wrongPasswordError);
+    expect(localStorage.getItem('token')).toBe('valid-session-token');
+    expect(unauthorizedSpy).not.toHaveBeenCalled();
+    onUnauthorized(() => {});
+  });
+
+  it('clears localStorage token and invokes onUnauthorized when PUT /api/auth/user returns Token invalidated 401', async () => {
+    localStorage.setItem('token', 'revoked-session-token');
+    const unauthorizedSpy = vi.fn();
+    onUnauthorized(unauthorizedSpy);
+
+    const responseInterceptor = (api.interceptors.response as any).handlers[0];
+    const invalidatedTokenError = {
+      config: { url: '/api/auth/user', method: 'put' },
+      response: {
+        status: 401,
+        data: {
+          message: 'Token has been invalidated. Please log in again.',
+        },
+      },
+    };
+
+    await expect(responseInterceptor.rejected(invalidatedTokenError)).rejects.toEqual(invalidatedTokenError);
+    expect(localStorage.getItem('token')).toBeNull();
+    expect(unauthorizedSpy).toHaveBeenCalledTimes(1);
+    onUnauthorized(() => {});
   });
 
   it('passes through non-401 errors without clearing token', async () => {

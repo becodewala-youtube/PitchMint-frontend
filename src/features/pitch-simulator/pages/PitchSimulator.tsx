@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { useSelector } from 'react-redux';
+import { useAppDispatch } from '@/shared/hooks';
+import { updateUserCredits } from '@/features/auth/store/authSlice';
 import api from '@/shared/lib/api';
 
 import { RootState } from '@/app/store';
@@ -36,6 +38,7 @@ const PitchSimulator = () => {
     creditsAvailable: number;
   } | null>(null);
   
+  const dispatch = useAppDispatch();
   const { token } = useSelector((state: RootState) => state.auth);
 
   const handleSimulate = async (e: React.FormEvent) => {
@@ -60,6 +63,9 @@ const PitchSimulator = () => {
       );
 
       setQuestions(response.data?.questions || []);
+      if (typeof response.data?.userCredits === 'number') {
+        dispatch(updateUserCredits(response.data.userCredits));
+      }
     } catch (err: unknown) {
       const apiErr = err as ApiError;
       if (apiErr.response?.status === 402) {

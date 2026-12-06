@@ -155,16 +155,14 @@ export const deleteIdea = createAsyncThunk(
 // Generate Pitch Deck
 export const generatePitchDeck = createAsyncThunk(
   'idea/generatePitchDeck',
-  async (id: string, { getState, rejectWithValue, dispatch }) => {
+  async (id: string, { rejectWithValue, dispatch }) => {
     try {
       const response = await api.post(`/api/pitchdeck/${id}`, {});
-      
-      const state = getState() as { auth: { token: string | null; user?: { credits: number } | null } };
-      // Update user credits in auth state
-      if (state.auth.user) {
-        dispatch(updateUserCredits(Math.max(0, state.auth.user.credits - 1)));
+
+      if (typeof response.data?.userCredits === 'number') {
+        dispatch(updateUserCredits(response.data.userCredits));
       }
-      
+
       return response.data;
     } catch (error: unknown) {
       const apiErr = error as ApiError;
@@ -185,16 +183,14 @@ export const generatePitchDeck = createAsyncThunk(
 // Generate Business Model Canvas
 export const generateCanvas = createAsyncThunk(
   'idea/generateCanvas',
-  async (id: string, { getState, rejectWithValue, dispatch }) => {
+  async (id: string, { rejectWithValue, dispatch }) => {
     try {
       const response = await api.post(`/api/canvas/${id}`, {});
-      
-      const state = getState() as { auth: { token: string | null; user?: { credits: number } | null } };
-      // Update user credits in auth state
-      if (state.auth.user) {
-        dispatch(updateUserCredits(Math.max(0, state.auth.user.credits - 1)));
+
+      if (typeof response.data?.userCredits === 'number') {
+        dispatch(updateUserCredits(response.data.userCredits));
       }
-      
+
       return response.data;
     } catch (error: unknown) {
       const apiErr = error as ApiError;

@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { useAppDispatch } from '@/shared/hooks';
-import { signin, clearError } from '@/features/auth/store/authSlice';
+import { signin, clearError, clearNotice, type SigninRejectPayload } from '@/features/auth/store/authSlice';
 import { RootState } from '@/app/store';
 
 import { Eye, EyeOff, Sparkles, Mail, Lock, ArrowRight } from 'lucide-react';
@@ -17,9 +17,14 @@ const Signin = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [localError, setLocalError] = useState('');
   const navigate = useNavigate();
+  const location = useLocation();
   const dispatch = useAppDispatch();
+  const [noticeMessage, setNoticeMessage] = useState(
+    () => (location.state as { message?: string } | null)?.message || ''
+  );
 
-  const { loading, error } = useSelector((state: RootState) => state.auth);
+  const { loading, error, notice: authNotice } = useSelector((state: RootState) => state.auth);
+  const activeNotice = noticeMessage || authNotice || '';
 
   useEffect(() => {
     if (error || localError) {
@@ -45,10 +50,15 @@ const Signin = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLocalError('');
+    setNoticeMessage('');
+    dispatch(clearNotice());
     const result = await dispatch(signin({ email, password }));
     
-    if (signin.rejected.match(result) && (result.payload as Record<string, unknown>)?.emailNotVerified) {
-      navigate(`/verify-email?email=${encodeURIComponent(email)}`);
+    if (signin.rejected.match(result)) {
+      const payload = result.payload as SigninRejectPayload | string | undefined;
+      if (typeof payload === 'object' && payload?.emailNotVerified) {
+        navigate(`/verify-email?email=${encodeURIComponent(payload.email || email)}`);
+      }
     } else if (signin.fulfilled.match(result)) {
       navigate('/dashboard');
     }
@@ -88,6 +98,15 @@ const Signin = () => {
 
           {/* Form */}
           <form className="relative space-y-2.5" onSubmit={handleSubmit}>
+            {activeNotice && !(error || localError) && (
+              <div
+                className="bg-emerald-500/10 border border-emerald-500/40 text-emerald-400 px-4 py-3 rounded-xl text-[12px] backdrop-blur-sm"
+                role="status"
+              >
+                {activeNotice}
+              </div>
+            )}
+
             <AnimatePresence>
               {(error || localError) && (
                 <motion.div

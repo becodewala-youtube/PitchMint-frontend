@@ -80,16 +80,16 @@ describe('MarketResearch', () => {
     expect(submitBtn).toBeDisabled();
   });
 
-  it('enables submit button and fetches market research data on valid submission', async () => {
+  it('enables submit button, fetches market research data on valid submission, and syncs userCredits', async () => {
     vi.mocked(api.post).mockResolvedValueOnce({
-      data: mockMarketData,
+      data: { ...mockMarketData, userCredits: 5 },
     });
 
-    renderWithProviders(<MarketResearch />, {
+    const { store } = renderWithProviders(<MarketResearch />, {
       preloadedState: {
         auth: {
           token: 'token-market',
-          user: null,
+          user: { _id: 'u-1', name: 'Test', email: 'test@example.com', credits: 10, isPremium: false },
           isAuthenticated: true,
           loading: false,
           error: null,
@@ -129,6 +129,7 @@ describe('MarketResearch', () => {
       expect(screen.getByText('Startup Founder Alex')).toBeInTheDocument();
       expect(screen.getByText('QuickBooks Pro')).toBeInTheDocument();
     });
+    expect(store.getState().auth.user?.credits).toBe(5);
   });
 
   it('shows InsufficientCreditsModal on 402 payment required error', async () => {

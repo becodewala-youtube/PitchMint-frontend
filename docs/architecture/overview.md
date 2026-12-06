@@ -2,40 +2,50 @@
 
 ## Philosophy: Feature-First Architecture
 
-PitchMint uses a **Feature-First Architecture** designed for maintainability, high cohesion, and loose coupling.
+PitchMint uses a **Feature-First Architecture** designed for high cohesion, loose coupling, and acyclic dependencies.
 
-```
+```text
 src/
-├── app/          # Core application lifecycle, providers, shell, and routing
-├── config/       # Environment and application constants
-├── features/     # Business capabilities grouped by domain
-├── shared/       # Reusable UI primitives, layout wrappers, utilities, and hooks
-├── styles/       # Global CSS and Tailwind stylesheets
-└── assets/       # Static media, icons, and fonts
+├── app/          # Core application bootstrap, Redux store, providers, and router/guards
+├── config/       # Environment constants (`API_URL`, `APP_CONFIG`)
+├── features/     # Domain modules grouped by capability
+├── shared/       # Cross-feature UI primitives, layouts, Axios client, hooks, utils, ambient types
+├── styles/       # Global CSS and Tailwind layers
+└── assets/       # Static media and icons
 ```
 
 ### Layer Responsibilities
 
-1. **`app/`**:
-   - `App.tsx`: Top-level application shell.
-   - `main.tsx`: React DOM root mounting.
-   - `providers/`: Context and store providers.
-   - `router/`: React Router tree and route definitions.
+1. **Initialization & Shell (`src/main.tsx` & `src/app/`)**:
+   - `main.tsx`: Configures `@sentry/react` (tagging `originalException.requestId` in `beforeSend`) and renders `<StrictMode><StoreProvider><BrowserRouter><Sentry.ErrorBoundary><App /></Sentry.ErrorBoundary></BrowserRouter></StoreProvider></StrictMode>`.
+   - `App.tsx`: Applies dark mode (`document.documentElement.classList.add('dark')`), updates `Sentry.setUser`, dispatches `loadUser()` on initial mount when `token` is present without `user`, and wraps `AppRouter` in `PageLayout`.
+   - `providers/StoreProvider.tsx`: Supplies Redux `store`.
+   - `store/index.ts`: Registers `auth`, `idea`, `history`, and `credits` reducers and connects `onUnauthorized(() => store.dispatch({ type: 'auth/logout' }))` to prevent circular imports with `api.ts`.
+   - `router/routes.config.ts` & `router/AppRouter.tsx`: Lazy-loads route pages and enforces three guards:
+     - `ProtectedRoute`: Allows render when `auth.token` exists, shows `PageLoader` while `auth.loading` without token, else redirects to `/signin`.
+     - `PublicRoute`: Redirects `auth.isAuthenticated` users to `/dashboard`.
+     - `PremiumRoute`: Wraps `/investors` and `/investor-matching`; renders an inline upgrade prompt + `UpgradeModal` unless `user.isPremium` is true.
 
-2. **`features/<feature>/`**:
-   - Each feature encapsulates its own domain:
-     - `pages/`: Page-level route views.
-     - `components/`: Domain-specific components (e.g., modals, skeletons, widgets).
-     - `hooks/`: Feature-specific logic.
-     - `store/`: Feature Redux Toolkit slices.
-     - `types/`: Feature data models and contracts.
-     - `__tests__/`: Feature unit and integration test suites.
+2. **Feature Modules (`src/features/<feature>/`)**:
+   Current domains: `auth`, `canvas`, `competitors`, `credits`, `dashboard`, `ideas`, `investors`, `landing`, `legal`, `market-research`, `pitch-deck`, `pitch-simulator`.
+   - `pages/`: Route-level views
+   - `components/`: Feature-scoped UI and loading skeletons
+   - `hooks/`: Feature hooks (e.g., `useRazorpay.ts` in `credits`)
+   - `store/`: Redux Toolkit slices (`authSlice`, `ideaSlice`, `historySlice`, `creditsSlice`)
+   - `utils/`: Feature helpers (e.g., `dashboardMetrics.ts` computing `getIdeaScores`, `getIdeaDeliverables`, `computePortfolioStats`)
+   - `__tests__/`: Co-located unit tests
 
-3. **`shared/`**:
-   - `components/ui/`: Base visual primitives.
-   - `components/layout/`: Global layout components (`Navbar`, `Footer`, `PageLayout`).
-   - `components/feedback/`: Shared feedback elements (`DeleteConfirmationModal`).
-   - `components/auth/`: Route authorization wrappers (`ProtectedRoute`, `PublicRoute`).
-   - `lib/`: Third-party wrapper instances (e.g., `api.ts` Axios instance).
-   - `utils/`: Universal helper functions (e.g., `pdfExport.ts`).
-   - `types/`: Global type declarations.
+   **Dashboard Command Center (`src/features/dashboard/`)**:
+   `Dashboard.tsx` composes `DashboardKpiRow`, `PortfolioIntelligence`, `ValidationPipeline`, `IdeaInspectorDrawer`, `CommandPaletteModal` (`Cmd/Ctrl+K`), `ActivityAndToolsRow`, and `DashboardIcons`. Deliverable completion checks (`getIdeaDeliverables`) inspect actual text/array contents rather than truthy empty Mongoose subdocuments.
+
+3. **Shared Layer (`src/shared/`)**:
+   - `lib/api.ts`: Single Axios instance attaching `Bearer <token>` from `localStorage`, generating `X-Request-ID` (`crypto.randomUUID()`), capturing `x-request-id` from responses/errors, and firing `onUnauthorized` on HTTP `401`.
+   - `components/ui/`: `ShimmerButton`, `ShinyButton`, `NumberTicker`, `BackButton`, `PageBackground`.
+   - `components/layout/`: `Navbar`, `Footer`, `PageLayout`, `PageLoader`.
+   - `components/feedback/`: `DeleteConfirmationModal`.
+   - `utils/`: `pdfExport.ts`, `error.util.ts` (exposes global `getErrorMessage` helper declared in `shared/types/global.d.ts`).
+
+## Related Documentation
+- Cross-repository API contract & discrepancies: [docs/api/integration.md](../api/integration.md)
+- Testing & E2E gating: [docs/testing/strategy.md](../testing/strategy.md)
+- Knowledge graph navigation: Query `graphify-out/graph.json` (`python -m graphify query`) to trace feature-to-shared dependencies before modifying code.
