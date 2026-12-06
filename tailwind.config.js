@@ -9,6 +9,8 @@ export default {
         rainbow: "rainbow var(--speed, 2s) infinite linear",
         marqueeUp: 'marqueeUp 30s linear infinite',
         marqueeDown: 'marqueeDown 30s linear infinite',
+        'shimmer-spin': 'shimmer-spin var(--speed, 3s) linear infinite',
+        'shiny-sweep': 'shiny-sweep 3.2s ease-in-out infinite',
       },
       keyframes: {
         rainbow: {
@@ -22,6 +24,14 @@ export default {
         marqueeDown: {
           '0%': { transform: 'translateY(-50%)' },
           '100%': { transform: 'translateY(0%)' },
+        },
+        'shimmer-spin': {
+          '0%': { transform: 'translate(-50%, -50%) rotate(0deg)' },
+          '100%': { transform: 'translate(-50%, -50%) rotate(360deg)' },
+        },
+        'shiny-sweep': {
+          '0%': { transform: 'translateX(-140%) skewX(-20deg)' },
+          '55%, 100%': { transform: 'translateX(240%) skewX(-20deg)' },
         },
       },
     },

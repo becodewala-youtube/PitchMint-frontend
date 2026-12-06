@@ -10,7 +10,7 @@
   }
 
   .btn-secondary {
-    @apply flex items-center justify-center bg-[#5e17eb] hover:bg-[#4d10c7] transition-all duration-200 text-white font-semibold shadow-none border-b-[4px] border-[#3904a6] hover:border-b-2 hover:translate-y-[2px] rounded-xl;
+    @apply flex items-center justify-center bg-[#141414] hover:bg-white/[0.08] transition-all duration-200 text-gray-200 hover:text-white font-semibold border border-white/10 hover:border-white/20 rounded-xl;
   }
 }
 
@@ -86,5 +86,5 @@
 }
 
 tr:hover {
-  background-color: rgba(59, 130, 246, 0.05); /* Tailwind’s blue-500/5 */
+  background-color: rgba(255, 255, 255, 0.02);
 }

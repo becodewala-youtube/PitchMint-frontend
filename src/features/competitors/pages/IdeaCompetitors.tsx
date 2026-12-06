@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import CompetitorAnalysisSkeleton from '@/features/competitors/components/CompetitorSkeleton';
 import BackButton from '@/shared/components/ui/BackButton';
+import { getIdeaDeliverables } from '@/features/dashboard/utils/dashboardMetrics';
 
 interface Competitor {
   name: string;
@@ -58,7 +59,7 @@ const IdeaCompetitors = () => {
   }, [dispatch, id, idea]);
 
   useEffect(() => {
-    if (idea?.competitorAnalysis) {
+    if (idea && getIdeaDeliverables(idea).competitors && idea.competitorAnalysis) {
       setAnalysis(idea.competitorAnalysis as unknown as Analysis);
     }
   }, [idea]);
@@ -91,7 +92,7 @@ const IdeaCompetitors = () => {
   useEffect(() => {
     if (!idea || loading) return;
 
-    if (hasAnalyzedRef.current || idea.competitorAnalysis) return;
+    if (hasAnalyzedRef.current || getIdeaDeliverables(idea).competitors) return;
 
     hasAnalyzedRef.current = true;
     analyzeCompetitors(false);

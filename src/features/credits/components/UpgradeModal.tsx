@@ -53,52 +53,58 @@ const UpgradeModal = ({ isOpen, onClose }: UpgradeModalProps) => {
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto">
       <div className="flex items-center justify-center min-h-screen px-4">
-        <div className="fixed inset-0 bg-black opacity-50"></div>
-        
-        <div className={`relative bg-gray-800 rounded-lg max-w-lg w-full p-6`}>
+        <div
+          className="fixed inset-0 bg-black/75 backdrop-blur-sm"
+          onClick={onClose}
+        />
+
+        <div className="relative bg-[#0a0a0a]/95 backdrop-blur-xl border border-white/10 rounded-2xl max-w-lg w-full p-6 shadow-[0_20px_50px_rgba(0,0,0,0.85)]">
           <button
+            type="button"
             onClick={onClose}
-            className={`absolute top-4 right-4 ${
-              'text-gray-400 hover:text-gray-300'
-            }`}
+            aria-label="Close upgrade modal"
+            className="absolute top-4 right-4 p-1.5 rounded-lg bg-[#141414] border border-white/10 text-gray-400 hover:text-white hover:border-white/20 transition-colors cursor-pointer"
           >
-            <X className="h-6 w-6" />
+            <X className="h-4 w-4" />
           </button>
 
           <div className="text-center">
-            <Star className={`mx-auto h-12 w-12 text-yellow-400`} />
-            <h3 className={`mt-4 text-2xl font-bold text-white`}>
+            <div className="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/25 flex items-center justify-center mx-auto">
+              <Star className="h-6 w-6 text-amber-400" />
+            </div>
+            <h3 className="mt-4 text-2xl font-semibold tracking-tight text-white">
               Upgrade to Premium
             </h3>
-            <p className={`mt-2 text-gray-300`}>
+            <p className="mt-1.5 text-[13px] text-gray-400">
               Get access to exclusive features and investor contacts
             </p>
           </div>
 
-          <div className="mt-6">
-            <h4 className={`text-lg font-medium text-white`}>
+          <div className="mt-6 p-4 rounded-xl bg-[#141414] border border-white/10">
+            <h4 className="text-[12px] font-semibold uppercase tracking-wider text-gray-300">
               Premium Features Include:
             </h4>
-            <ul className={`mt-4 space-y-3 text-gray-300`}>
-              <li className="flex items-center">
-                <Star className="h-5 w-5 text-yellow-500 mr-2" />
-                Access to investor directory
+            <ul className="mt-3 space-y-2.5 text-[13px] text-gray-200">
+              <li className="flex items-center gap-2.5">
+                <Star className="h-4 w-4 text-amber-400 shrink-0" />
+                <span>Access to investor directory</span>
               </li>
-             
-              <li className="flex items-center">
-                <Star className="h-5 w-5 text-yellow-500 mr-2" />
-                Priority support
+
+              <li className="flex items-center gap-2.5">
+                <Star className="h-4 w-4 text-amber-400 shrink-0" />
+                <span>Priority support</span>
               </li>
             </ul>
           </div>
 
           {error && (
-            <div className="mt-4 p-3 bg-red-100 text-red-700 rounded-md">
-              <div className="flex justify-between items-start">
+            <div className="mt-4 p-3 bg-rose-950/30 border border-rose-500/30 text-rose-300 rounded-xl text-[12px]">
+              <div className="flex justify-between items-start gap-2">
                 <span>{error}</span>
-                <button 
+                <button
+                  type="button"
                   onClick={() => setError(null)}
-                  className="ml-2 text-red-500 hover:text-red-700"
+                  className="ml-2 text-rose-400 hover:text-rose-200 cursor-pointer"
                 >
                   ×
                 </button>
@@ -108,19 +114,20 @@ const UpgradeModal = ({ isOpen, onClose }: UpgradeModalProps) => {
 
           <div className="mt-6">
             <button
+              type="button"
               onClick={handleUpgrade}
               disabled={loading || demoLoading}
-              className={`w-full py-3 px-4 rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 cursor-pointer ${
+              className={`w-full py-3 px-4 rounded-xl text-[13px] font-semibold text-white bg-[#7c3aed] hover:bg-[#6d28d9] border border-[#a78bfa]/30 transition-all cursor-pointer ${
                 loading || demoLoading ? 'opacity-50 cursor-not-allowed' : ''
               }`}
             >
               {loading ? (
                 <div className="flex items-center justify-center">
-                  <div className="animate-spin rounded-full h-5 w-5 border-t-2 border-b-2 border-white mr-2"></div>
+                  <div className="animate-spin rounded-full h-4 w-4 border-2 border-white/30 border-t-white mr-2"></div>
                   Processing...
                 </div>
               ) : (
-                'Upgrade Now - ₹29' 
+                'Upgrade Now - ₹29'
               )}
             </button>
           </div>
@@ -131,11 +138,11 @@ const UpgradeModal = ({ isOpen, onClose }: UpgradeModalProps) => {
                 type="button"
                 onClick={handleDemoUpgrade}
                 disabled={loading || demoLoading}
-                className="w-full py-2.5 px-4 rounded-md text-xs font-semibold text-purple-300 bg-purple-950/40 hover:bg-purple-900/60 border border-purple-500/30 transition-all cursor-pointer disabled:opacity-50 flex items-center justify-center"
+                className="w-full py-2.5 px-4 rounded-xl text-xs font-semibold text-[#a78bfa] bg-[#7c3aed]/10 hover:bg-[#7c3aed]/20 border border-[#7c3aed]/30 transition-all cursor-pointer disabled:opacity-50 flex items-center justify-center"
               >
                 {demoLoading ? (
                   <div className="flex items-center justify-center">
-                    <div className="animate-spin rounded-full h-4 w-4 border-t-2 border-b-2 border-purple-300 mr-2"></div>
+                    <div className="animate-spin rounded-full h-4 w-4 border-2 border-[#a78bfa]/30 border-t-[#a78bfa] mr-2"></div>
                     Upgrading...
                   </div>
                 ) : (
@@ -145,7 +152,7 @@ const UpgradeModal = ({ isOpen, onClose }: UpgradeModalProps) => {
             </div>
           )}
 
-          <p className={`mt-4 text-sm text-center text-gray-400`}>
+          <p className="mt-4 text-[11px] text-center text-gray-500">
             Secure payment powered by Razorpay
           </p>
         </div>
