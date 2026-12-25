@@ -125,6 +125,9 @@ describe('MarketResearch', () => {
       expect(screen.getByText('Total Addressable Market')).toBeInTheDocument();
       expect(screen.getByText('Serviceable Addressable Market')).toBeInTheDocument();
       expect(screen.getByText('Serviceable Obtainable Market')).toBeInTheDocument();
+      expect(screen.getByText('$50.0B')).toBeInTheDocument();
+      expect(screen.getByText('$12.0B')).toBeInTheDocument();
+      expect(screen.getByText('$650.0M')).toBeInTheDocument();
       expect(screen.getByText('Autonomous Finance')).toBeInTheDocument();
       expect(screen.getByText('Startup Founder Alex')).toBeInTheDocument();
       expect(screen.getByText('QuickBooks Pro')).toBeInTheDocument();

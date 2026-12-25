@@ -1,8 +1,9 @@
-import { screen, fireEvent } from '@testing-library/react';
+import { screen, fireEvent, waitFor, act } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import PitchDeck from '@/features/pitch-deck/pages/PitchDeck';
 import { renderWithProviders } from '../../../../../tests/setup/test-utils';
 import * as pdfUtils from '@/shared/utils/pdfExport';
+import * as ideaSlice from '@/features/ideas/store/ideaSlice';
 
 vi.mock('@/shared/lib/api', () => ({
   default: {
@@ -113,5 +114,51 @@ describe('PitchDeck page component', () => {
       ]),
       'pitch-deck-deck-123'
     );
+  });
+
+  it('auto-generates only once when pitchDeckContent is missing and skips on error or creditError', async () => {
+    const genSpy = vi
+      .spyOn(ideaSlice, 'generatePitchDeck')
+      .mockReturnValue((() => Promise.resolve({ type: 'noop' })) as any);
+    const ideaWithoutDeck = { ...mockIdeaWithDeck, pitchDeckContent: undefined };
+
+    renderWithProviders(<PitchDeck />, {
+      route: '/pitch-deck/deck-123',
+      routePath: '/pitch-deck/:id',
+      preloadedState: {
+        idea: {
+          ideas: [ideaWithoutDeck],
+          currentIdea: ideaWithoutDeck,
+          loading: false,
+          error: null,
+          creditError: null,
+        },
+      } as any,
+    });
+
+    await waitFor(() => {
+      expect(genSpy).toHaveBeenCalledTimes(1);
+      expect(genSpy).toHaveBeenCalledWith('deck-123');
+    });
+
+    genSpy.mockClear();
+    renderWithProviders(<PitchDeck />, {
+      route: '/pitch-deck/deck-123',
+      routePath: '/pitch-deck/:id',
+      preloadedState: {
+        idea: {
+          ideas: [ideaWithoutDeck],
+          currentIdea: ideaWithoutDeck,
+          loading: false,
+          error: 'Generation failed',
+          creditError: null,
+        },
+      } as any,
+    });
+
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(genSpy).not.toHaveBeenCalled();
   });
 });

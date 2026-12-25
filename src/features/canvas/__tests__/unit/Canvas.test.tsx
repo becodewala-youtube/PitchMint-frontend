@@ -147,7 +147,7 @@ describe('Canvas', () => {
   });
 
   // ── Auto-generate when canvas is missing ────────────────────────────────────
-  it('triggers auto-generation when idea exists but canvasContent is missing', async () => {
+  it('triggers auto-generation once when idea exists but canvasContent is missing', async () => {
     const generateCanvasSpy = vi.spyOn(ideaSlice, 'generateCanvas').mockReturnValue(makeNoopThunk() as any);
     const ideaWithoutCanvas = { ...mockIdeaWithCanvas, canvasContent: undefined };
 
@@ -160,8 +160,48 @@ describe('Canvas', () => {
     });
 
     await waitFor(() => {
+      expect(generateCanvasSpy).toHaveBeenCalledTimes(1);
       expect(generateCanvasSpy).toHaveBeenCalledWith('idea-123');
     });
+  });
+
+  it('does not auto-generate in a loop when error or creditError is present', async () => {
+    const generateCanvasSpy = vi.spyOn(ideaSlice, 'generateCanvas').mockReturnValue(makeNoopThunk() as any);
+    const ideaWithoutCanvas = { ...mockIdeaWithCanvas, canvasContent: undefined };
+
+    renderWithProviders(<Canvas />, {
+      routePath: '/canvas/:id',
+      initialEntries: ['/canvas/idea-123'],
+      preloadedState: {
+        idea: {
+          ...baseIdeaState,
+          currentIdea: ideaWithoutCanvas,
+          error: 'Service unavailable',
+        },
+      },
+    });
+
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(generateCanvasSpy).not.toHaveBeenCalled();
+
+    renderWithProviders(<Canvas />, {
+      routePath: '/canvas/:id',
+      initialEntries: ['/canvas/idea-123'],
+      preloadedState: {
+        idea: {
+          ...baseIdeaState,
+          currentIdea: ideaWithoutCanvas,
+          creditError: { show: true, creditsRequired: 1, creditsAvailable: 0 },
+        },
+      },
+    });
+
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(generateCanvasSpy).not.toHaveBeenCalled();
   });
 
   // ── Regenerate button ───────────────────────────────────────────────────────

@@ -22,6 +22,7 @@ import {
 import api from '@/shared/lib/api';
 import InsufficientCreditsModal from '@/features/credits/components/InsufficientCreditsModal';
 import BackButton from '@/shared/components/ui/BackButton';
+import { formatCurrencyScale } from '@/shared/utils/formatCurrency';
 
 interface MarketData {
   tam: {
@@ -304,7 +305,7 @@ const MarketResearch = () => {
                       </div>
 
                       <div className="text-xl sm:text-2xl font-bold text-white tracking-tight mb-2">
-                        ${(market.data.value / 1000000).toFixed(1)}B
+                        {formatCurrencyScale(market.data.value)}
                       </div>
 
                       <p className="text-[11px] text-gray-400 leading-relaxed text-justify">
