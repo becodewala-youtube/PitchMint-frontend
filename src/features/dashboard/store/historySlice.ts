@@ -162,8 +162,12 @@ const historySlice = createSlice({
         state.fetchedOnce = true; // ✅ Mark as fetched
       })
       .addCase(fetchUserHistory.rejected, (state, action) => {
+        if (action.meta?.aborted) {
+          state.loading = false;
+          return;
+        }
         state.loading = false;
-        state.error = action.payload as string;
+        state.error = (action.payload as string) || 'Failed to load activity history';
       })
 
       // ✅ Add History Entry (optional)

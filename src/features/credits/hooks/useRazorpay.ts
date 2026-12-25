@@ -33,19 +33,22 @@ export const useRazorpay = ({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Load script on mount
+  // Load script once on mount
   useEffect(() => {
+    const src = 'https://checkout.razorpay.com/v1/checkout.js';
+    if (window.Razorpay || document.querySelector(`script[src="${src}"]`)) {
+      return;
+    }
+
     const script = document.createElement('script');
-    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+    script.src = src;
     script.async = true;
 
     script.onerror = () => setError('Failed to load payment gateway');
     document.body.appendChild(script);
     
     return () => {
-      if (document.body.contains(script)) {
-        document.body.removeChild(script);
-      }
+      script.onerror = null;
     };
   }, []);
 
@@ -114,9 +117,10 @@ export const useRazorpay = ({
       const rzp = new window.Razorpay(options);
       
       rzp.on('payment.failed', function (paymentResponse: unknown) {
-        const errorResponse = paymentResponse as RazorpayErrorResponse;
-        if (import.meta.env.DEV) console.error('Premium payment failed:', errorResponse.error);
-        const errMsg = `Payment failed: ${errorResponse.error.description}`;
+        const errorResponse = paymentResponse as Partial<RazorpayErrorResponse> | null;
+        if (import.meta.env.DEV) console.error('Premium payment failed:', errorResponse?.error);
+        const description = errorResponse?.error?.description || 'Transaction was declined or cancelled';
+        const errMsg = `Payment failed: ${description}`;
         setError(errMsg);
         onError(new Error(errMsg));
         setLoading(false);

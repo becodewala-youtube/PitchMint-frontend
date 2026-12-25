@@ -105,13 +105,21 @@ const PitchSimulator = () => {
     }
   };
 
+  const [sessionComplete, setSessionComplete] = useState(false);
+
   const handleNextQuestion = () => {
     const currentIndex = currentQuestion 
       ? questions.findIndex(q => q.id === currentQuestion.id)
       : -1;
     
     const nextQuestion = questions[currentIndex + 1] || null;
-    setCurrentQuestion(nextQuestion);
+    if (nextQuestion) {
+      setCurrentQuestion(nextQuestion);
+      setSessionComplete(false);
+    } else {
+      setCurrentQuestion(null);
+      setSessionComplete(questions.length > 0);
+    }
     setAnswer('');
     setFeedback(null);
   };
@@ -395,6 +403,30 @@ const PitchSimulator = () => {
                     </motion.div>
                   )}
                 </div>
+              ) : sessionComplete ? (
+                <div className="text-center py-6 sm:py-8">
+                  <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mx-auto mb-3 text-emerald-400 shadow-inner">
+                    <CheckCircle2 className="w-5 h-5" />
+                  </div>
+                  <h3 className="text-[16px] font-semibold text-white mb-1 tracking-tight">
+                    Session Complete!
+                  </h3>
+                  <p className="text-[12px] text-gray-400 mb-4 max-w-sm mx-auto">
+                    You completed all {questions.length} investor questions. Review from the beginning or generate a fresh set.
+                  </p>
+                  <button
+                    onClick={() => {
+                      setSessionComplete(false);
+                      setCurrentQuestion(questions[0] || null);
+                      setAnswer('');
+                      setFeedback(null);
+                    }}
+                    className="btn-primary inline-flex items-center px-6 py-2 rounded-lg text-[12px] font-semibold gap-2 mx-auto"
+                  >
+                    <Play className="w-3.5 h-3.5" />
+                    <span>Restart Q&amp;A Session</span>
+                  </button>
+                </div>
               ) : (
                 <div className="text-center py-6 sm:py-8">
                   <div className="w-10 h-10 rounded-xl bg-[#141414] border border-white/10 flex items-center justify-center mx-auto mb-3 text-[#7c3aed] shadow-inner">
@@ -407,7 +439,10 @@ const PitchSimulator = () => {
                     {questions.length} investor questions generated. Let's begin the Q&A session!
                   </p>
                   <button
-                    onClick={() => setCurrentQuestion(questions[0])}
+                    onClick={() => {
+                      setSessionComplete(false);
+                      setCurrentQuestion(questions[0]);
+                    }}
                     className="btn-primary inline-flex items-center px-6 py-2 rounded-lg text-[12px] font-semibold gap-2 mx-auto"
                   >
                     <Play className="w-3.5 h-3.5" />

@@ -10,6 +10,7 @@ import api from '@/shared/lib/api';
 import ArenaSkeleton from '@/features/pitch-simulator/components/ArenaSkeleton';
 import { AlertCircle, MessageSquare, Send, RefreshCw, ChevronLeft, ChevronRight, Star, CheckCircle2, Play, Sparkles, Target, Zap } from 'lucide-react';
 import { motion } from 'framer-motion';
+import InsufficientCreditsModal from '@/features/credits/components/InsufficientCreditsModal';
 import BackButton from '@/shared/components/ui/BackButton';
 
 interface Question {
@@ -31,7 +32,7 @@ const IdeaPitchSimulator = () => {
   const { id } = useParams();
   const dispatch = useAppDispatch();
   
-  const { currentIdea: idea, loading: ideaLoading } = useSelector((state: RootState) => state.idea);
+  const { currentIdea: idea, loading: ideaLoading, error: ideaError } = useSelector((state: RootState) => state.idea);
   const { token } = useSelector((state: RootState) => state.auth);
   
   const [questions, setQuestions] = useState<Question[]>([]);
@@ -42,14 +43,19 @@ const IdeaPitchSimulator = () => {
   const [loading, setLoading] = useState(false);
   const [isEvaluating, setIsEvaluating] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [creditError, setCreditError] = useState<{
+    show: boolean;
+    creditsRequired: number;
+    creditsAvailable: number;
+  } | null>(null);
 
   useEffect(() => {
     const loadIdeaData = async () => {
       if (id && (!idea || idea._id !== id)) {
         try {
-          await dispatch(getIdea(id));
-        } catch {
-          setError('Failed to load idea data');
+          await dispatch(getIdea(id)).unwrap();
+        } catch (err: unknown) {
+          setError(typeof err === 'string' ? err : 'Failed to load idea data');
         }
       }
     };
@@ -57,39 +63,23 @@ const IdeaPitchSimulator = () => {
   }, [dispatch, id, idea]);
 
   useEffect(() => {
-    if (idea?.pitchSimulation?.questions) {
-      const questionsList = idea.pitchSimulation.questions as unknown as Question[];
-      setQuestions(questionsList);
-      
-      if (questionsList.length > 0 && !currentQuestion) {
-        const firstQuestion = questionsList[0];
-        setCurrentQuestion(firstQuestion);
-        setCurrentQuestionIndex(0);
-        setAnswer(firstQuestion.answer || '');
-        setFeedback(firstQuestion.feedback || null);
-      }
-    }
-  }, [idea?.pitchSimulation?.questions, currentQuestion]);
+    if (!idea || idea._id !== id) return;
+    const existingQuestions = idea.pitchSimulation?.questions as unknown as Question[] | undefined;
 
-  useEffect(() => {
-    if (idea) {
-      const existingQuestions = idea.pitchSimulation?.questions as unknown as Question[] | undefined;
-
-      if (existingQuestions && existingQuestions.length > 0) {
-        setQuestions(existingQuestions);
-        setCurrentQuestion(existingQuestions[0]);
-        setCurrentQuestionIndex(0);
-        setAnswer(existingQuestions[0].answer || '');
-        setFeedback(existingQuestions[0].feedback || null);
-      } else {
-        setQuestions([]);
-        setCurrentQuestion(null);
-        setCurrentQuestionIndex(0);
-        setAnswer('');
-        setFeedback(null);
-      }
+    if (existingQuestions && existingQuestions.length > 0) {
+      setQuestions(existingQuestions);
+      setCurrentQuestion(existingQuestions[0]);
+      setCurrentQuestionIndex(0);
+      setAnswer(existingQuestions[0].answer || '');
+      setFeedback(existingQuestions[0].feedback || null);
+    } else {
+      setQuestions([]);
+      setCurrentQuestion(null);
+      setCurrentQuestionIndex(0);
+      setAnswer('');
+      setFeedback(null);
     }
-  }, [idea]);
+  }, [idea, id]);
 
   const simulatePitch = async () => {
     if (!idea?.ideaText) return;
@@ -97,6 +87,7 @@ const IdeaPitchSimulator = () => {
     try {
       setLoading(true);
       setError(null);
+      setCreditError(null);
       setQuestions([]);
       setCurrentQuestion(null);
       setFeedback(null);
@@ -125,7 +116,16 @@ const IdeaPitchSimulator = () => {
         }
       }
     } catch (err: unknown) {
-      setError(getErrorMessage(err, 'Failed to simulate pitch'));
+      const apiErr = err as ApiError;
+      if (apiErr.response?.status === 402) {
+        setCreditError({
+          show: true,
+          creditsRequired: apiErr.response.data?.creditsRequired || 0,
+          creditsAvailable: apiErr.response.data?.creditsAvailable || 0,
+        });
+      } else {
+        setError(getErrorMessage(err, 'Failed to simulate pitch'));
+      }
     } finally {
       setLoading(false);
     }
@@ -141,6 +141,7 @@ const IdeaPitchSimulator = () => {
     try {
       setIsEvaluating(true);
       setError(null);
+      setCreditError(null);
 
       const response = await api.post(
         `/api/pitch-simulator/evaluate/${idea._id}`,
@@ -169,7 +170,16 @@ const IdeaPitchSimulator = () => {
       setQuestions(updatedQuestions);
       setFeedback(response.data.feedback);
     } catch (err: unknown) {
-      setError(getErrorMessage(err, 'Failed to evaluate answer'));
+      const apiErr = err as ApiError;
+      if (apiErr.response?.status === 402) {
+        setCreditError({
+          show: true,
+          creditsRequired: apiErr.response.data?.creditsRequired || 0,
+          creditsAvailable: apiErr.response.data?.creditsAvailable || 0,
+        });
+      } else {
+        setError(getErrorMessage(err, 'Failed to evaluate answer'));
+      }
     } finally {
       setIsEvaluating(false);
     }
@@ -197,7 +207,9 @@ const IdeaPitchSimulator = () => {
     }
   };
 
-  if (ideaLoading || loading || (idea && idea._id !== id)) {
+  const displayError = error || ideaError;
+
+  if (ideaLoading || loading) {
     return (
       <div className="min-h-screen bg-[#000000] relative overflow-hidden text-white pt-24 sm:pt-28 pb-16 selection:bg-[#7c3aed]/30">
         <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMSIgY3k9IjEiIHI9IjEiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC4wNCkiLz48L3N2Zz4=')] pointer-events-none" />
@@ -208,7 +220,7 @@ const IdeaPitchSimulator = () => {
     );
   }
 
-  if (error && !idea) {
+  if (displayError && (!idea || idea._id !== id)) {
     return (
       <div className="min-h-screen bg-[#000000] relative overflow-hidden text-white pt-24 sm:pt-28 pb-16 flex items-center justify-center selection:bg-[#7c3aed]/30">
         <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMSIgY3k9IjEiIHI9IjEiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC4wNCkiLz48L3N2Zz4=')] pointer-events-none" />
@@ -221,7 +233,7 @@ const IdeaPitchSimulator = () => {
             <AlertCircle className="h-5 w-5" />
           </div>
           <h3 className="text-[15px] font-semibold mb-1 text-white">Error Loading Pitch</h3>
-          <p className="text-[11px] text-gray-400 mb-4">{error}</p>
+          <p className="text-[11px] text-gray-400 mb-4">{displayError}</p>
           <Link
             to="/saved-ideas"
             className="btn-primary inline-block py-1.5 px-4 rounded-lg text-xs font-semibold"
@@ -388,29 +400,27 @@ const IdeaPitchSimulator = () => {
                   </div>
 
                   {/* Submit Button */}
-                  {!feedback && (
-                    <button
-                      type="submit"
-                      disabled={isEvaluating || !answer.trim()}
-                      className={
-                        isEvaluating || !answer.trim()
-                          ? "w-full py-2 px-5 rounded-lg text-[12px] font-medium bg-[#141414] text-gray-500 border border-white/5 cursor-not-allowed flex items-center justify-center gap-2"
-                          : "btn-primary w-full py-2 px-5 rounded-lg text-[12px] font-semibold flex items-center justify-center gap-2"
-                      }
-                    >
-                      {isEvaluating ? (
-                        <div className="flex items-center justify-center gap-2">
-                          <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                          <span>Evaluating Answer...</span>
-                        </div>
-                      ) : (
-                        <>
-                          <Send className="w-3.5 h-3.5" />
-                          <span>Submit Answer for Evaluation</span>
-                        </>
-                      )}
-                    </button>
-                  )}
+                  <button
+                    type="submit"
+                    disabled={isEvaluating || !answer.trim()}
+                    className={
+                      isEvaluating || !answer.trim()
+                        ? "w-full py-2 px-5 rounded-lg text-[12px] font-medium bg-[#141414] text-gray-500 border border-white/5 cursor-not-allowed flex items-center justify-center gap-2"
+                        : "btn-primary w-full py-2 px-5 rounded-lg text-[12px] font-semibold flex items-center justify-center gap-2"
+                    }
+                  >
+                    {isEvaluating ? (
+                      <div className="flex items-center justify-center gap-2">
+                        <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                        <span>Evaluating Answer...</span>
+                      </div>
+                    ) : (
+                      <>
+                        <Send className="w-3.5 h-3.5" />
+                        <span>{feedback ? 'Re-evaluate Answer' : 'Submit Answer for Evaluation'}</span>
+                      </>
+                    )}
+                  </button>
                 </form>
 
                 {/* Feedback Section */}
@@ -599,6 +609,13 @@ const IdeaPitchSimulator = () => {
           </motion.div>
         )}
       </div>
+
+      <InsufficientCreditsModal
+        isOpen={creditError?.show || false}
+        onClose={() => setCreditError(null)}
+        creditsRequired={creditError?.creditsRequired || 0}
+        creditsAvailable={creditError?.creditsAvailable || 0}
+      />
     </div>
   );
 };

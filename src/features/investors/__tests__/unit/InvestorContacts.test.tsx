@@ -73,6 +73,7 @@ describe('InvestorContacts', () => {
 
     expect(api.get).toHaveBeenCalledWith('/api/investors', {
       headers: { Authorization: 'Bearer token-abc' },
+      signal: expect.any(AbortSignal),
     });
 
     await waitFor(() => {
@@ -81,6 +82,36 @@ describe('InvestorContacts', () => {
       expect(screen.getByText('Seed Angels Network')).toBeInTheDocument();
       expect(screen.getByText('San Francisco, CA')).toBeInTheDocument();
     });
+  });
+
+  it('refetches unfiltered investors when resetting filters back to All', async () => {
+    vi.mocked(api.get).mockResolvedValue({ data: mockInvestors });
+
+    renderWithProviders(<InvestorContacts />, {
+      preloadedState: {
+        auth: {
+          token: 'token-abc',
+          user: null,
+          isAuthenticated: true,
+          loading: false,
+          error: null,
+        },
+      },
+    });
+
+    await waitFor(() => expect(screen.getByText('Apex Ventures')).toBeInTheDocument());
+    const [typeSelect] = screen.getAllByRole('combobox');
+    fireEvent.change(typeSelect, { target: { value: 'VC' } });
+    await waitFor(() =>
+      expect(api.get).toHaveBeenCalledWith('/api/investors?type=VC', expect.any(Object))
+    );
+
+    vi.mocked(api.get).mockClear();
+    const [resetTypeSelect] = await waitFor(() => screen.getAllByRole('combobox'));
+    fireEvent.change(resetTypeSelect, { target: { value: '' } });
+    await waitFor(() =>
+      expect(api.get).toHaveBeenCalledWith('/api/investors', expect.any(Object))
+    );
   });
 
   it('handles premium subscription error by showing upgrade button', async () => {
@@ -94,7 +125,7 @@ describe('InvestorContacts', () => {
     renderWithProviders(<InvestorContacts />);
 
     await waitFor(() => {
-      expect(screen.getByText(/Premium Access Required/i)).toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: /Premium Access Required/i })).toBeInTheDocument();
     });
 
     const upgradeBtn = screen.getByRole('button', { name: /upgrade to premium/i });

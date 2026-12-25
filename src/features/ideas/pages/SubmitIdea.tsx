@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { useAppDispatch } from '@/shared/hooks';
 import { submitIdea, clearError } from '@/features/ideas/store/ideaSlice';
@@ -11,7 +11,12 @@ import InsufficientCreditsModal from '@/features/credits/components/Insufficient
 import BackButton from '@/shared/components/ui/BackButton';
 
 const SubmitIdea = () => {
-  const [ideaText, setIdeaText] = useState('');
+  const location = useLocation();
+  const initialPrompt =
+    typeof (location.state as { prompt?: unknown } | null)?.prompt === 'string'
+      ? (location.state as { prompt: string }).prompt
+      : '';
+  const [ideaText, setIdeaText] = useState(initialPrompt);
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
   

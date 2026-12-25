@@ -47,7 +47,11 @@ const Credits = () => {
     createSessionEndpoint: '/api/credits/create-checkout-session',
     verifyPaymentEndpoint: '/api/credits/verify-payment',
     onSuccess: (data: { credits?: number; purchased?: number }) => {
-      dispatch(updateUserCredits(Number(data?.credits) || 0));
+      if (typeof data?.credits === 'number' && Number.isFinite(data.credits)) {
+        dispatch(updateUserCredits(data.credits));
+      } else {
+        dispatch(fetchUserCreditsBalance());
+      }
       alert(`Success! You've purchased ${data?.purchased || 0} credits.`);
       dispatch(setPurchasingPlan(null));
     },

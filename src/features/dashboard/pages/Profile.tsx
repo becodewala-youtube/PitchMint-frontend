@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useSelector } from 'react-redux';
 import { useAppDispatch } from '@/shared/hooks';
 import { RootState } from '@/app/store';
@@ -23,7 +23,7 @@ import {
   Sparkles
 } from 'lucide-react';
 import api from '@/shared/lib/api';
-import { loadUser } from '@/features/auth/store/authSlice';
+import { loadUser, updateUserCredits } from '@/features/auth/store/authSlice';
 import { getUserInitials } from '@/shared/utils/userAvatar.util';
 import BackButton from '@/shared/components/ui/BackButton';
 
@@ -47,6 +47,15 @@ const Profile = () => {
   const [success, setSuccess] = useState('');
   const [creditHistory, setCreditHistory] = useState<CreditTransaction[]>([]);
   const [creditBalance, setCreditBalance] = useState(0);
+  const errorTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (errorTimerRef.current) {
+        clearTimeout(errorTimerRef.current);
+      }
+    };
+  }, []);
 
   const [profileData, setProfileData] = useState({
     name: user?.name || '',
@@ -74,23 +83,29 @@ const Profile = () => {
       fetchCreditHistory();
       fetchCreditBalance();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeTab]);
 
   const fetchCreditHistory = async () => {
     try {
       const response = await api.get('/api/credits/history');
-      setCreditHistory(response.data.transactions);
-    } catch {
+      setCreditHistory(Array.isArray(response.data?.transactions) ? response.data.transactions : []);
+    } catch (err: unknown) {
       if (import.meta.env.DEV) console.error('Failed to fetch credit history');
+      setError(getErrorMessage(err, 'Failed to fetch credit history'));
     }
   };
 
   const fetchCreditBalance = async () => {
     try {
       const response = await api.get('/api/credits/balance');
-      setCreditBalance(response.data.credits);
-    } catch {
+      if (typeof response.data?.credits === 'number' && Number.isFinite(response.data.credits)) {
+        setCreditBalance(response.data.credits);
+        dispatch(updateUserCredits(response.data.credits));
+      }
+    } catch (err: unknown) {
       if (import.meta.env.DEV) console.error('Failed to fetch credit balance');
+      setError(getErrorMessage(err, 'Failed to fetch credit balance'));
     }
   };
 
@@ -100,20 +115,37 @@ const Profile = () => {
     setError('');
     setSuccess('');
 
+    const trimmedName = profileData.name.trim();
+    if (!trimmedName) {
+      setError('Name cannot be empty');
+      setLoading(false);
+      return;
+    }
+
+    if (profileData.newPassword && profileData.newPassword.length < 6) {
+      setError('New password must be at least 6 characters long');
+      setLoading(false);
+      return;
+    }
+
     if (profileData.newPassword && profileData.newPassword !== profileData.confirmPassword) {
       setError('New passwords do not match');
       setLoading(false);
-      setTimeout(() => setError(''), 3000);
+      if (errorTimerRef.current) clearTimeout(errorTimerRef.current);
+      errorTimerRef.current = setTimeout(() => setError(''), 3000);
       return;
     }
 
     try {
       const updateData: Record<string, string> = {
-        name: profileData.name,
+        name: trimmedName,
       };
 
       if (profileData.newPassword) {
         updateData.password = profileData.newPassword;
+        if (profileData.currentPassword) {
+          updateData.currentPassword = profileData.currentPassword;
+        }
       }
 
       const response = await api.put('/api/auth/user', updateData);
@@ -127,6 +159,7 @@ const Profile = () => {
 
       setProfileData(prev => ({
         ...prev,
+        name: trimmedName,
         currentPassword: '',
         newPassword: '',
         confirmPassword: ''
@@ -142,9 +175,9 @@ const Profile = () => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif'];
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
     if (!allowedTypes.includes(file.type)) {
-      setError('Please select a valid image file (JPEG, PNG, GIF)');
+      setError('Please select a valid image file (JPEG, PNG, GIF, or WebP)');
       return;
     }
 
@@ -186,6 +219,7 @@ const Profile = () => {
       case 'purchase': return TrendingUp;
       case 'usage': return Zap;
       case 'bonus': return Star;
+      case 'refund': return RefreshCw;
       default: return CreditCard;
     }
   };

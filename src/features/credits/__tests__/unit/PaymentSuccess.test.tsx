@@ -30,7 +30,7 @@ describe('PaymentSuccess component', () => {
     expect(screen.getByText('Verifying Payment')).toBeInTheDocument();
 
     await waitFor(() => {
-      expect(api.get).toHaveBeenCalledWith('/api/payment/verify/sess_123', expect.any(Object));
+      expect(api.get).toHaveBeenCalledWith('/api/payment/verify/sess_123');
     });
   });
 
