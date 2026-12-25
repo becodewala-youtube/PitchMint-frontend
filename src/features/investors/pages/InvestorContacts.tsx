@@ -8,6 +8,7 @@ import { AlertCircle, ExternalLink, Filter, MapPin, DollarSign, Sparkles, Zap, U
 import InvestorDirectorySkeleton from '@/features/investors/components/InvestorSkeleton';
 import UpgradeModal from '@/features/credits/components/UpgradeModal';
 import BackButton from '@/shared/components/ui/BackButton';
+import { getSafeHref } from '@/shared/utils/safeUrl';
 import { motion } from 'framer-motion';
 
 interface Investor {
@@ -36,41 +37,53 @@ const InvestorContacts = () => {
   });
   const { token } = useSelector((state: RootState) => state.auth);
 
+  const [reloadNonce, setReloadNonce] = useState(0);
+
   useEffect(() => {
+    const controller = new AbortController();
     const fetchInvestors = async () => {
       try {
         setLoading(true);
-        const config = {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        };
-
         const query = [];
-        if (filters.type) query.push(`type=${filters.type}`);
-        if (filters.industry) query.push(`industry=${filters.industry}`);
+        if (filters.type) query.push(`type=${encodeURIComponent(filters.type)}`);
+        if (filters.industry) query.push(`industry=${encodeURIComponent(filters.industry)}`);
 
         const response = await api.get(
           `/api/investors${query.length ? `?${query.join('&')}` : ''}`,
-          config
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+            signal: controller.signal,
+          }
         );
 
-        setInvestors(response.data);
-        setError(null);
+        if (!controller.signal.aborted) {
+          setInvestors(Array.isArray(response.data) ? response.data : []);
+          setError(null);
+        }
       } catch (err: unknown) {
-        setError(getErrorMessage(err, 'Failed to fetch investors'));
+        if (controller.signal.aborted) return;
+        const status = (err as { response?: { status?: number } })?.response?.status;
+        if (status === 403) {
+          setError('Premium access required to view investor contacts.');
+        } else {
+          setError(getErrorMessage(err, 'Failed to fetch investors'));
+        }
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
       }
     };
 
-    if (!hasFetchedRef.current) {
-      hasFetchedRef.current = true;
-      fetchInvestors();
-    } else if (filters.type || filters.industry) {
-      fetchInvestors();
-    }
-  }, [filters, token]);
+    hasFetchedRef.current = true;
+    fetchInvestors();
+
+    return () => {
+      controller.abort();
+    };
+  }, [filters, token, reloadNonce]);
 
   const investorTypes = ['All', 'VC', 'Angel', 'Incubator', 'Accelerator'];
   const industries = ['All', 'Technology', 'Healthcare', 'Finance', 'E-commerce', 'Education', 'Enterprise'];
@@ -104,12 +117,19 @@ const InvestorContacts = () => {
             {isPremiumError ? 'Premium Access Required' : 'Error'}
           </h3>
           <p className="text-[11px] sm:text-[12px] text-gray-400 mb-5">{error}</p>
-          {isPremiumError && (
+          {isPremiumError ? (
             <button
               onClick={() => setShowUpgradeModal(true)}
               className="btn-primary w-full py-2 px-5 rounded-lg text-[12px] font-semibold"
             >
               Upgrade to Premium
+            </button>
+          ) : (
+            <button
+              onClick={() => setReloadNonce((n) => n + 1)}
+              className="btn-primary w-full py-2 px-5 rounded-lg text-[12px] font-semibold"
+            >
+              Retry
             </button>
           )}
         </motion.div>
@@ -272,16 +292,21 @@ const InvestorContacts = () => {
                   </div>
                 </div>
 
-                <a
-                  href={investor.contactLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn-primary w-full py-2 px-4 rounded-lg text-[12px] font-semibold flex items-center justify-center gap-1.5"
-                >
-                  <Users className="w-3.5 h-3.5" />
-                  <span>Contact Investor</span>
-                  <ExternalLink className="w-3 h-3 ml-0.5 opacity-80" />
-                </a>
+                {(() => {
+                  const safeLink = getSafeHref(investor.contactLink);
+                  return safeLink ? (
+                    <a
+                      href={safeLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn-primary w-full py-2 px-4 rounded-lg text-[12px] font-semibold flex items-center justify-center gap-1.5"
+                    >
+                      <Users className="w-3.5 h-3.5" />
+                      <span>Contact Investor</span>
+                      <ExternalLink className="w-3 h-3 ml-0.5 opacity-80" />
+                    </a>
+                  ) : null;
+                })()}
               </motion.div>
             ))}
           </div>

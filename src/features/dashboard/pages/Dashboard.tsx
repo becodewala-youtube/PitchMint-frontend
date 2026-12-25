@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { useAppDispatch } from '@/shared/hooks';
@@ -56,8 +56,11 @@ const Dashboard = () => {
   const [commandOpen, setCommandOpen] = useState(false);
   const [upgradeOpen, setUpgradeOpen] = useState(false);
 
+  const hasFetchedIdeasRef = useRef(false);
+
   useEffect(() => {
-    if (ideas.length === 0) {
+    if (!hasFetchedIdeasRef.current && ideas.length === 0) {
+      hasFetchedIdeasRef.current = true;
       dispatch(getSavedIdeas());
     }
   }, [dispatch, ideas.length]);
@@ -246,7 +249,7 @@ const Dashboard = () => {
                   <button
                     key={prompt}
                     type="button"
-                    onClick={() => navigate(ROUTES.PROTECTED.SUBMIT_IDEA)}
+                    onClick={() => navigate(ROUTES.PROTECTED.SUBMIT_IDEA, { state: { prompt } })}
                     className="px-3 py-1.5 rounded-full text-[11.5px] bg-[#141414] hover:bg-[#1a1a24] border border-white/10 hover:border-[#7c3aed]/40 text-gray-300 hover:text-white transition-colors cursor-pointer"
                   >
                     &ldquo;{prompt}&rdquo;

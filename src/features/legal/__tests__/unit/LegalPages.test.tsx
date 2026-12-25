@@ -32,6 +32,12 @@ describe('Legal and Information Pages', () => {
   });
 
   describe('Contact page', () => {
+    beforeEach(() => {
+      vi.stubEnv('VITE_EMAILJS_SERVICE_ID', 'svc_test');
+      vi.stubEnv('VITE_EMAILJS_TEMPLATE_ID', 'tpl_test');
+      vi.stubEnv('VITE_EMAIL_PUBLIC_KEY', 'pub_test');
+    });
+
     it('renders contact form fields', () => {
       renderWithProviders(<Contact />);
       expect(screen.getByPlaceholderText('Your full name')).toBeInTheDocument();
@@ -62,8 +68,7 @@ describe('Legal and Information Pages', () => {
       });
     });
 
-    it('handles emailjs failure with alert', async () => {
-      const alertSpy = vi.spyOn(window, 'alert').mockImplementation(() => {});
+    it('handles emailjs failure with inline alert banner', async () => {
       vi.mocked(emailjs.send).mockRejectedValueOnce(new Error('Network error'));
 
       renderWithProviders(<Contact />);
@@ -79,7 +84,7 @@ describe('Legal and Information Pages', () => {
       });
 
       await waitFor(() => {
-        expect(alertSpy).toHaveBeenCalled();
+        expect(screen.getByRole('alert')).toHaveTextContent(/Failed to send message/i);
       });
     });
   });

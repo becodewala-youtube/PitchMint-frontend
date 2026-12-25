@@ -160,8 +160,10 @@ export const generatePitchDeck = createAsyncThunk(
       const response = await api.post(`/api/pitchdeck/${id}`, {});
       
       const state = getState() as { auth: { token: string | null; user?: { credits: number } | null } };
-      // Update user credits in auth state
-      if (state.auth.user) {
+      // Prefer authoritative server credits when returned
+      if (typeof response.data?.userCredits === 'number' && Number.isFinite(response.data.userCredits)) {
+        dispatch(updateUserCredits(response.data.userCredits));
+      } else if (state.auth.user) {
         dispatch(updateUserCredits(Math.max(0, state.auth.user.credits - 1)));
       }
       
@@ -190,8 +192,10 @@ export const generateCanvas = createAsyncThunk(
       const response = await api.post(`/api/canvas/${id}`, {});
       
       const state = getState() as { auth: { token: string | null; user?: { credits: number } | null } };
-      // Update user credits in auth state
-      if (state.auth.user) {
+      // Prefer authoritative server credits when returned
+      if (typeof response.data?.userCredits === 'number' && Number.isFinite(response.data.userCredits)) {
+        dispatch(updateUserCredits(response.data.userCredits));
+      } else if (state.auth.user) {
         dispatch(updateUserCredits(Math.max(0, state.auth.user.credits - 1)));
       }
       
@@ -235,6 +239,9 @@ const ideaSlice = createSlice({
       .addCase(submitIdea.fulfilled, (state, action: PayloadAction<Idea>) => {
         state.loading = false;
         state.currentIdea = action.payload;
+        if (action.payload?._id) {
+          state.ideas = [action.payload, ...state.ideas.filter(i => i._id !== action.payload._id)];
+        }
       })
       .addCase(submitIdea.rejected, (state, action) => {
         state.loading = false;
@@ -258,6 +265,10 @@ const ideaSlice = createSlice({
       .addCase(getIdea.fulfilled, (state, action: PayloadAction<Idea>) => {
         state.loading = false;
         state.currentIdea = action.payload;
+        if (action.payload?._id) {
+          const idx = state.ideas.findIndex(i => i._id === action.payload._id);
+          if (idx !== -1) state.ideas[idx] = action.payload;
+        }
       })
       .addCase(getIdea.rejected, (state, action) => {
         state.loading = false;
@@ -278,9 +289,8 @@ const ideaSlice = createSlice({
         state.error = action.payload as string;
       })
       
-      // Delete Idea
+      // Delete Idea (keep list mounted while deleting by tracking via caller deleteLoading)
       .addCase(deleteIdea.pending, (state) => {
-        state.loading = true;
         state.error = null;
       })
       .addCase(deleteIdea.fulfilled, (state, action: PayloadAction<string>) => {
@@ -304,6 +314,10 @@ const ideaSlice = createSlice({
       .addCase(generatePitchDeck.fulfilled, (state, action: PayloadAction<Idea>) => {
         state.loading = false;
         state.currentIdea = action.payload;
+        if (action.payload?._id) {
+          const idx = state.ideas.findIndex(i => i._id === action.payload._id);
+          if (idx !== -1) state.ideas[idx] = action.payload;
+        }
       })
       .addCase(generatePitchDeck.rejected, (state, action) => {
         state.loading = false;
@@ -328,6 +342,10 @@ const ideaSlice = createSlice({
       .addCase(generateCanvas.fulfilled, (state, action: PayloadAction<Idea>) => {
         state.loading = false;
         state.currentIdea = action.payload;
+        if (action.payload?._id) {
+          const idx = state.ideas.findIndex(i => i._id === action.payload._id);
+          if (idx !== -1) state.ideas[idx] = action.payload;
+        }
       })
       .addCase(generateCanvas.rejected, (state, action) => {
         state.loading = false;

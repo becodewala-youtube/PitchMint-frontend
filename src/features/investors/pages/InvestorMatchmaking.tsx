@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/app/store';
+import { getSafeHref } from '@/shared/utils/safeUrl';
 
 import { 
   Target, 
@@ -427,16 +428,21 @@ const InvestorMatchmaking = () => {
                       )}
 
                       {/* Contact Button */}
-                      <a
-                        href={investor.contactLink}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center justify-center w-full py-2.5 px-4 rounded-xl text-[12px] font-semibold text-white bg-[#7c3aed] hover:bg-[#6d28d9] border-b-[3px] border-[#3904a6] hover:translate-y-[1px] active:translate-y-[3px] active:border-b-0 transition-all shadow-[0_4px_12px_rgba(124,58,237,0.2)]"
-                      >
-                        <Users className="w-3.5 h-3.5 mr-1.5" />
-                        <span>Contact Investor</span>
-                        <ExternalLink className="ml-1.5 h-3.5 w-3.5" />
-                      </a>
+                      {(() => {
+                        const safeLink = getSafeHref(investor.contactLink);
+                        return safeLink ? (
+                          <a
+                            href={safeLink}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex items-center justify-center w-full py-2.5 px-4 rounded-xl text-[12px] font-semibold text-white bg-[#7c3aed] hover:bg-[#6d28d9] border-b-[3px] border-[#3904a6] hover:translate-y-[1px] active:translate-y-[3px] active:border-b-0 transition-all shadow-[0_4px_12px_rgba(124,58,237,0.2)]"
+                          >
+                            <Users className="w-3.5 h-3.5 mr-1.5" />
+                            <span>Contact Investor</span>
+                            <ExternalLink className="ml-1.5 h-3.5 w-3.5" />
+                          </a>
+                        ) : null;
+                      })()}
                     </div>
                   ))}
                 </div>

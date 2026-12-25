@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import PageBackground from '@/shared/components/ui/PageBackground';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAppDispatch } from '@/shared/hooks';
@@ -15,39 +15,46 @@ const PaymentSuccess = () => {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
   const [error, setError] = useState<string | null>(null);
+  const redirectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
+    let active = true;
     const verifyPayment = async () => {
       try {
         if (!sessionId) {
           throw new Error('No session ID found');
         }
-        const token = localStorage.getItem('token');
         
         // Check if this is a credit purchase or premium upgrade
-        const response = await api.get(`/api/payment/verify/${sessionId}`, {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          });
+        const response = await api.get(`/api/payment/verify/${encodeURIComponent(sessionId)}`);
           
         // Reload user data to get updated premium status
         await dispatch(loadUser());
+        if (!active) return;
         
         // Redirect based on payment type
         const paymentType = response.data.type;
         if (paymentType === 'credit_purchase') {
-          navigate('/credits');
+          navigate('/credits', { replace: true });
+        } else if (paymentType === 'premium_upgrade') {
+          navigate('/investors', { replace: true });
         } else {
-          navigate('/investors');
+          navigate('/dashboard', { replace: true });
         }
       } catch (err: unknown) {
+        if (!active) return;
         setError(getErrorMessage(err, 'Failed to verify payment'));
-        setTimeout(() => navigate('/dashboard'), 3000);
+        redirectTimerRef.current = setTimeout(() => navigate('/dashboard', { replace: true }), 3000);
       }
     };
 
     verifyPayment();
+    return () => {
+      active = false;
+      if (redirectTimerRef.current) {
+        clearTimeout(redirectTimerRef.current);
+      }
+    };
   }, [sessionId, dispatch, navigate]);
 
   if (error) {

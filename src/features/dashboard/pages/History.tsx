@@ -16,10 +16,12 @@ import {
   Eye, 
   X, 
   Zap,
-  ExternalLink
+  ExternalLink,
+  AlertCircle
 } from 'lucide-react';
 import ActivityHistorySkeleton from '@/features/dashboard/components/ActivityHistorySkeleton';
 import BackButton from '@/shared/components/ui/BackButton';
+import { getSafeHref } from '@/shared/utils/safeUrl';
 
 // ============ ALL EXISTING INTERFACES ============
 interface BaseActivity {
@@ -225,7 +227,7 @@ const History = () => {
   const [selectedActivity, setSelectedActivity] = useState<ActivityRecord | null>(null);
   const [showModal, setShowModal] = useState(false);
   const dispatch = useDispatch<AppDispatch>();
-  const { history, loading, fetchedOnce } = useSelector(
+  const { history, loading, error, fetchedOnce } = useSelector(
     (state: RootState) => state.history
   );
 
@@ -416,19 +418,22 @@ const History = () => {
                       </div>
                     )}
 
-                    {match.contactLink && (
-                      <div className="pt-2 border-t border-white/5">
-                        <a 
-                          href={match.contactLink} 
-                          target="_blank" 
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 px-3 py-1 bg-[#7c3aed] text-white rounded-lg text-[11px] font-medium hover:bg-[#6d28d9] transition-all"
-                        >
-                          <span>Contact / Apply</span>
-                          <ExternalLink className="w-3 h-3" />
-                        </a>
-                      </div>
-                    )}
+                    {(() => {
+                      const safeLink = getSafeHref(match.contactLink);
+                      return safeLink ? (
+                        <div className="pt-2 border-t border-white/5">
+                          <a 
+                            href={safeLink} 
+                            target="_blank" 
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 px-3 py-1 bg-[#7c3aed] text-white rounded-lg text-[11px] font-medium hover:bg-[#6d28d9] transition-all"
+                          >
+                            <span>Contact / Apply</span>
+                            <ExternalLink className="w-3 h-3" />
+                          </a>
+                        </div>
+                      ) : null;
+                    })()}
                   </div>
                 ))}
               </div>
@@ -699,6 +704,26 @@ const History = () => {
             </div>
           </div>
         </div>
+
+        {/* Error Banner */}
+        {error && (
+          <div
+            role="alert"
+            className="mb-5 rounded-[18px] bg-red-500/10 border border-red-500/30 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+          >
+            <div className="flex items-center gap-2.5 text-[12px] text-red-300">
+              <AlertCircle className="w-4 h-4 shrink-0 text-red-400" />
+              <span>{error}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => dispatch(fetchUserHistory())}
+              className="px-3 py-1.5 rounded-lg bg-red-500/20 hover:bg-red-500/30 border border-red-500/30 text-[11px] font-semibold text-red-200 transition-colors self-start sm:self-auto"
+            >
+              Retry
+            </button>
+          </div>
+        )}
 
         {/* Filter Activities Card */}
         <div className="rounded-[18px] bg-[#0a0a0a]/95 backdrop-blur-xl border border-white/10 p-3.5 sm:p-4 mb-5 shadow-2xl">

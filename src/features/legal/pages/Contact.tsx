@@ -1,4 +1,4 @@
-import { useState, type ChangeEvent, type FormEvent } from 'react';
+import { useState, useRef, useEffect, type ChangeEvent, type FormEvent } from 'react';
 import emailjs from '@emailjs/browser';
 import { ArrowRight, CheckCircle2, HelpCircle, RotateCcw, Send } from 'lucide-react';
 import { ROUTES } from '@/app/router/routes.config';
@@ -32,23 +32,43 @@ const Contact = () => {
   });
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
+  const successTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (successTimerRef.current) {
+        clearTimeout(successTimerRef.current);
+      }
+    };
+  }, []);
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setLoading(true);
+    setErrorMessage('');
+
+    const serviceId = import.meta.env.VITE_EMAILJS_SERVICE_ID;
+    const templateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
+    const publicKey = import.meta.env.VITE_EMAIL_PUBLIC_KEY;
+    const recipientEmail = import.meta.env.VITE_EMAILJS_EMAILID;
+
+    if (!serviceId || !templateId || !publicKey) {
+      setLoading(false);
+      setErrorMessage(
+        'Contact form is temporarily unavailable. Please email us directly at antik8795@gmail.com.'
+      );
+      return;
+    }
 
     try {
-      const serviceId = import.meta.env.VITE_EMAILJS_SERVICE_ID;
-      const templateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
-      const publicKey = import.meta.env.VITE_EMAIL_PUBLIC_KEY;
-
       const templateParams = {
         from_name: formData.name,
         from_email: formData.email,
         subject: formData.subject,
         category: CATEGORIES.find((cat) => cat.value === formData.category)?.label,
         message: formData.message,
-        to_email: import.meta.env.VITE_EMAILJS_EMAILID,
+        ...(recipientEmail ? { to_email: recipientEmail } : {}),
       };
 
       await emailjs.send(serviceId, templateId, templateParams, publicKey);
@@ -63,13 +83,16 @@ const Contact = () => {
         category: 'general',
       });
 
-      setTimeout(() => {
+      if (successTimerRef.current) clearTimeout(successTimerRef.current);
+      successTimerRef.current = setTimeout(() => {
         setSuccess(false);
       }, 5000);
     } catch (error) {
       if (import.meta.env.DEV) console.error('Failed to send email:', error);
       setLoading(false);
-      alert('Failed to send message. Please try again or contact us directly at antik8795@gmail.com');
+      setErrorMessage(
+        'Failed to send message. Please try again or contact us directly at antik8795@gmail.com.'
+      );
     }
   };
 
@@ -270,6 +293,15 @@ const Contact = () => {
                 placeholder="Please provide details about your inquiry..."
               />
             </div>
+
+            {errorMessage && (
+              <div
+                role="alert"
+                className="rounded-xl bg-red-500/10 border border-red-500/30 px-4 py-3 text-[12.5px] text-red-300"
+              >
+                {errorMessage}
+              </div>
+            )}
 
             <ShimmerButton
               type="submit"

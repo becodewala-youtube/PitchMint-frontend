@@ -43,14 +43,20 @@ interface Analysis {
 const IdeaCompetitors = () => {
   const { id } = useParams();
   const dispatch = useAppDispatch();
-  const hasAnalyzedRef = useRef(false);
+  const hasAnalyzedForIdRef = useRef<string | null>(null);
 
-  const { currentIdea: idea, loading: ideaLoading } = useSelector((state: RootState) => state.idea);
+  const { currentIdea: idea, loading: ideaLoading, error: ideaError } = useSelector((state: RootState) => state.idea);
   const { token } = useSelector((state: RootState) => state.auth);
   
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setAnalysis(null);
+    setError(null);
+    hasAnalyzedForIdRef.current = null;
+  }, [id]);
 
   useEffect(() => {
     if (id && (!idea || idea._id !== id)) {
@@ -59,13 +65,14 @@ const IdeaCompetitors = () => {
   }, [dispatch, id, idea]);
 
   useEffect(() => {
-    if (idea && getIdeaDeliverables(idea).competitors && idea.competitorAnalysis) {
+    if (idea && idea._id === id && getIdeaDeliverables(idea).competitors && idea.competitorAnalysis) {
       setAnalysis(idea.competitorAnalysis as unknown as Analysis);
     }
-  }, [idea]);
+  }, [idea, id]);
 
   const analyzeCompetitors = useCallback(async (forceRefresh = false) => {
-    if ((!id || ideaLoading || loading) && !forceRefresh) return;
+    if (!id) return;
+    if ((ideaLoading || loading) && !forceRefresh) return;
 
     try {
       setLoading(true);
@@ -90,15 +97,17 @@ const IdeaCompetitors = () => {
   }, [id, ideaLoading, loading, token]);
 
   useEffect(() => {
-    if (!idea || loading) return;
+    if (!id || !idea || idea._id !== id || ideaLoading || loading || ideaError || error) return;
 
-    if (hasAnalyzedRef.current || getIdeaDeliverables(idea).competitors) return;
+    if (hasAnalyzedForIdRef.current === id || getIdeaDeliverables(idea).competitors) return;
 
-    hasAnalyzedRef.current = true;
+    hasAnalyzedForIdRef.current = id;
     analyzeCompetitors(false);
-  }, [idea, loading, analyzeCompetitors]);
+  }, [id, idea, ideaLoading, loading, ideaError, error, analyzeCompetitors]);
 
-  if (ideaLoading || loading || (idea && idea._id !== id)) {
+  const displayError = error || ideaError;
+
+  if (ideaLoading || loading) {
     return (
       <div className="min-h-screen bg-[#000000] relative overflow-hidden text-white pt-24 sm:pt-28 pb-16">
         <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMSIgY3k9IjEiIHI9IjEiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC4wNCkiLz48L3N2Zz4=')] pointer-events-none" />
@@ -109,7 +118,7 @@ const IdeaCompetitors = () => {
     );
   }
 
-  if (error) {
+  if (displayError) {
     return (
       <div className="min-h-screen bg-[#000000] relative overflow-hidden text-white pt-24 sm:pt-28 pb-16 flex items-center justify-center">
         <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMSIgY3k9IjEiIHI9IjEiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC4wNCkiLz48L3N2Zz4=')] pointer-events-none" />
@@ -118,13 +127,13 @@ const IdeaCompetitors = () => {
             <AlertCircle className="h-6 w-6 text-red-400" />
           </div>
           <h3 className="text-[15px] font-semibold text-white mb-1">Something went wrong</h3>
-          <p className="text-[12px] text-gray-400">{error}</p>
+          <p className="text-[12px] text-gray-400">{displayError}</p>
         </div>
       </div>
     );
   }
 
-  if (!idea) return null;
+  if (!idea || idea._id !== id) return null;
 
   return (
     <div className="min-h-screen bg-[#000000] relative overflow-hidden text-white pt-24 sm:pt-28 pb-16 selection:bg-[#7c3aed]/30">

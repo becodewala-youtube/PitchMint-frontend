@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { useAppDispatch } from '@/shared/hooks';
@@ -32,9 +32,11 @@ const SavedIdeas = () => {
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [selectedIdeaId, setSelectedIdeaId] = useState<string | null>(null);
   const [deleteLoading, setDeleteLoading] = useState(false);
+  const hasFetchedRef = useRef(false);
 
   useEffect(() => {
-    if (ideas.length === 0) {
+    if (!hasFetchedRef.current && ideas.length === 0) {
+      hasFetchedRef.current = true;
       dispatch(getSavedIdeas());
     }
   }, [dispatch, ideas.length]);
@@ -45,16 +47,17 @@ const SavedIdeas = () => {
   };
 
   const handleDeleteConfirm = async () => {
-    if (selectedIdeaId) {
-      setDeleteLoading(true);
-      await dispatch(deleteIdea(selectedIdeaId));
-      setDeleteLoading(false);
+    if (!selectedIdeaId) return;
+    setDeleteLoading(true);
+    const result = await dispatch(deleteIdea(selectedIdeaId));
+    setDeleteLoading(false);
+    if (deleteIdea.fulfilled.match(result)) {
       setDeleteModalOpen(false);
       setSelectedIdeaId(null);
     }
   };
 
-  if (loading) {
+  if (loading && !deleteLoading) {
     return (
       <div className="min-h-screen bg-[#000000] relative overflow-hidden text-white pt-24 sm:pt-28 pb-16">
         <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMSIgY3k9IjEiIHI9IjEiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC4wNCkiLz48L3N2Zz4=')] pointer-events-none" />
