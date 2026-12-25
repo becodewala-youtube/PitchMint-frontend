@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import ActivityHistorySkeleton from '@/features/dashboard/components/ActivityHistorySkeleton';
 import BackButton from '@/shared/components/ui/BackButton';
+import { formatCurrencyScale } from '@/shared/utils/formatCurrency';
 
 // ============ ALL EXISTING INTERFACES ============
 interface BaseActivity {
@@ -520,21 +521,21 @@ const History = () => {
               <div className="p-2.5 rounded-xl bg-[#141414] border border-blue-500/20">
                 <h5 className="font-medium text-[11px] text-blue-400">TAM (Total)</h5>
                 <p className="text-[14px] font-bold text-white mt-0.5">
-                  ${activity.data.tam?.value ? (activity.data.tam.value / 1000000000).toFixed(1) : '0'}B
+                  {formatCurrencyScale(activity.data.tam?.value)}
                 </p>
                 <p className="text-[10px] text-gray-400 mt-0.5">Total Addressable Market</p>
               </div>
               <div className="p-2.5 rounded-xl bg-[#141414] border border-emerald-500/20">
                 <h5 className="font-medium text-[11px] text-emerald-400">SAM (Serviceable)</h5>
                 <p className="text-[14px] font-bold text-white mt-0.5">
-                  ${activity.data.sam?.value ? (activity.data.sam.value / 1000000000).toFixed(1) : '0'}B
+                  {formatCurrencyScale(activity.data.sam?.value)}
                 </p>
                 <p className="text-[10px] text-gray-400 mt-0.5">Serviceable Addressable Market</p>
               </div>
               <div className="p-2.5 rounded-xl bg-[#141414] border border-purple-500/20">
                 <h5 className="font-medium text-[11px] text-purple-400">SOM (Obtainable)</h5>
                 <p className="text-[14px] font-bold text-white mt-0.5">
-                  ${activity.data.som?.value ? (activity.data.som.value / 1000000).toFixed(0) : '0'}M
+                  {formatCurrencyScale(activity.data.som?.value, '$', 0)}
                 </p>
                 <p className="text-[10px] text-gray-400 mt-0.5">Serviceable Obtainable Market</p>
               </div>

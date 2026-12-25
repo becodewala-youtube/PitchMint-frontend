@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import { useParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { useAppDispatch } from '@/shared/hooks';
@@ -28,6 +28,7 @@ const Canvas = () => {
   
   const { currentIdea: idea, loading, error, creditError } = useSelector((state: RootState) => state.idea);
   const [isGenerating, setIsGenerating] = useState(false);
+  const attemptedIdeaIdRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (id && (!idea || idea._id !== id)) {
@@ -47,10 +48,21 @@ const Canvas = () => {
   }, [id, isGenerating, loading, dispatch]);
 
   useEffect(() => {
-    if (idea && !idea.canvasContent && !loading && !isGenerating) {
+    if (
+      id &&
+      idea &&
+      idea._id === id &&
+      !idea.canvasContent &&
+      !loading &&
+      !isGenerating &&
+      !error &&
+      !creditError?.show &&
+      attemptedIdeaIdRef.current !== id
+    ) {
+      attemptedIdeaIdRef.current = id;
       handleGenerateCanvas();
     }
-  }, [idea, loading, handleGenerateCanvas, isGenerating]);
+  }, [id, idea, loading, isGenerating, error, creditError, handleGenerateCanvas]);
 
   const handleCloseCreditModal = () => {
     dispatch(clearError());

@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { useParams, Link } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { useAppDispatch } from '@/shared/hooks';
@@ -41,6 +41,7 @@ const PitchDeck = () => {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [exportLoading, setExportLoading] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
+  const attemptedIdeaIdRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (id && (!idea || idea._id !== id)) {
@@ -60,10 +61,21 @@ const PitchDeck = () => {
   }, [id, isGenerating, loading, dispatch]);
 
   useEffect(() => {
-    if (idea && !idea.pitchDeckContent && !loading && !isGenerating) {
+    if (
+      id &&
+      idea &&
+      idea._id === id &&
+      !idea.pitchDeckContent &&
+      !loading &&
+      !isGenerating &&
+      !error &&
+      !creditError?.show &&
+      attemptedIdeaIdRef.current !== id
+    ) {
+      attemptedIdeaIdRef.current = id;
       handleRegeneratePitchDeck();
     }
-  }, [idea, loading, handleRegeneratePitchDeck, isGenerating]);
+  }, [id, idea, loading, isGenerating, error, creditError, handleRegeneratePitchDeck]);
 
   const handleExportPDF = async () => {
     if (!slides.length) return;
