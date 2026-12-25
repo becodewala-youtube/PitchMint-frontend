@@ -72,7 +72,7 @@ export const AppRouter = () => {
         {/* Public Auth Routes */}
         <Route path="/signin" element={<PublicRoute><Signin /></PublicRoute>} />
         <Route path="/signup" element={<PublicRoute><Signup /></PublicRoute>} />
-        <Route path="/verify-email" element={<PublicRoute><EmailVerification /></PublicRoute>} />
+        <Route path="/verify-email" element={<EmailVerification />} />
         <Route path="/forgot-password" element={<PublicRoute><ForgotPassword /></PublicRoute>} />
         <Route path="/reset-password" element={<PublicRoute><ResetPassword /></PublicRoute>} />
 

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { useAppDispatch } from '@/shared/hooks';
@@ -20,9 +20,18 @@ const Signup = () => {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [passwordError, setPasswordError] = useState('');
   const [localError, setLocalError] = useState('');
+  const navTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
+
+  useEffect(() => {
+    return () => {
+      if (navTimerRef.current) {
+        clearTimeout(navTimerRef.current);
+      }
+    };
+  }, []);
   
   const { loading, error } = useSelector((state: RootState) => state.auth);
 
@@ -66,7 +75,7 @@ const Signup = () => {
     } else {
       const errorMsg = typeof result.payload === 'string' ? result.payload.toLowerCase() : '';
       if (errorMsg.includes('already') || errorMsg.includes('exist')) {
-        setTimeout(() => {
+        navTimerRef.current = setTimeout(() => {
           navigate('/signin');
         }, 1500);
       }
@@ -74,7 +83,7 @@ const Signup = () => {
   };
 
   const handleGoogleSuccess = () => {
-    setTimeout(() => {
+    navTimerRef.current = setTimeout(() => {
       navigate('/dashboard');
     }, 100);
   };

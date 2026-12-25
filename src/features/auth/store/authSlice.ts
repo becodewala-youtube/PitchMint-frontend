@@ -58,7 +58,11 @@ export const signin = createAsyncThunk(
       
       return response.data;
     } catch (error: unknown) {
+      const errData = (error as { response?: { data?: { emailNotVerified?: boolean } } })?.response?.data;
       const message = getErrorMessage(error, 'Sign in failed');
+      if (errData?.emailNotVerified) {
+        return rejectWithValue({ message, emailNotVerified: true });
+      }
       return rejectWithValue(message);
     }
   }
@@ -117,6 +121,7 @@ const authSlice = createSlice({
       state.user = null;
       state.isAuthenticated = false;
       state.loading = false;
+      state.error = null;
     },
     clearError: (state) => {
       state.error = null;
@@ -181,7 +186,11 @@ const authSlice = createSlice({
       })
       .addCase(signin.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload as string;
+        const payload = action.payload as string | { message?: string } | undefined;
+        state.error =
+          typeof payload === 'string'
+            ? payload
+            : payload?.message || 'Sign in failed';
       })
       
       // Load User

@@ -93,7 +93,6 @@ describe('EmailVerification component', () => {
   });
 
   it('resends verification email on click', async () => {
-    const alertMock = vi.spyOn(window, 'alert').mockImplementation(() => {});
     (api.post as any).mockResolvedValueOnce({ data: { message: 'Code resent' } });
 
     renderWithProviders(<EmailVerification />, {
@@ -107,9 +106,9 @@ describe('EmailVerification component', () => {
       expect(api.post).toHaveBeenCalledWith('/api/auth/resend-verification', {
         email: 'founder@pitchmint.com',
       });
-      expect(alertMock).toHaveBeenCalledWith('Verification code resent successfully!');
+      expect(screen.getByRole('status')).toHaveTextContent(
+        'Verification code resent successfully!'
+      );
     });
-
-    alertMock.mockRestore();
   });
 });

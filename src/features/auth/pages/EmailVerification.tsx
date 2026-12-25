@@ -1,6 +1,8 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useSelector } from 'react-redux';
 import { useAppDispatch } from '@/shared/hooks';
+import { RootState } from '@/app/store';
 import api from '@/shared/lib/api';
 
 
@@ -15,14 +17,32 @@ const EmailVerification = () => {
   const [loading, setLoading] = useState(false);
   const [resendLoading, setResendLoading] = useState(false);
   const [error, setError] = useState('');
+  const [resendMessage, setResendMessage] = useState('');
   const [success, setSuccess] = useState(false);
+  const redirectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
+  const { isAuthenticated, user } = useSelector((state: RootState) => state.auth);
+
+  useEffect(() => {
+    if (isAuthenticated && user && !success) {
+      navigate('/dashboard', { replace: true });
+    }
+  }, [isAuthenticated, user, success, navigate]);
+
+  useEffect(() => {
+    return () => {
+      if (redirectTimerRef.current) {
+        clearTimeout(redirectTimerRef.current);
+      }
+    };
+  }, []);
 
   const handleVerify = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setError('');
+    setResendMessage('');
 
     try {
       // ✅ Use Redux action instead of direct axios call
@@ -35,8 +55,8 @@ const EmailVerification = () => {
       setSuccess(true);
       
       // Navigate to dashboard after a short delay
-      setTimeout(() => {
-        navigate('/dashboard');
+      redirectTimerRef.current = setTimeout(() => {
+        navigate('/dashboard', { replace: true });
       }, 2000);
     } catch (err: unknown) {
       setError(typeof err === 'string' ? err : 'Verification failed');
@@ -47,11 +67,11 @@ const EmailVerification = () => {
   const handleResend = async () => {
     setResendLoading(true);
     setError('');
+    setResendMessage('');
 
     try {
       await api.post(`/api/auth/resend-verification`, { email });
-      // Show success message (you might want to add a success state)
-      alert('Verification code resent successfully!');
+      setResendMessage('Verification code resent successfully!');
     } catch (err: unknown) {
       setError(getErrorMessage(err, 'Failed to resend verification email'));
     } finally {
@@ -119,11 +139,23 @@ const EmailVerification = () => {
           <form onSubmit={handleVerify} className="space-y-6">
             {error && (
               <motion.div 
+                role="alert"
                 className="bg-gradient-to-r from-red-500/10 to-pink-500/10 border border-red-500/50 text-red-500 px-4 py-3 rounded-xl"
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
               >
                 {error}
+              </motion.div>
+            )}
+
+            {resendMessage && (
+              <motion.div
+                role="status"
+                className="bg-emerald-500/10 border border-emerald-500/40 text-emerald-300 px-4 py-3 rounded-xl text-sm"
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+              >
+                {resendMessage}
               </motion.div>
             )}
 

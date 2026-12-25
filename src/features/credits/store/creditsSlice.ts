@@ -106,6 +106,9 @@ export const verifyPayment = createAsyncThunk(
 export const demoPurchase = createAsyncThunk(
   'credits/demoPurchase',
   async (planId: string, { rejectWithValue }) => {
+    if (!import.meta.env.DEV) {
+      return rejectWithValue('Demo purchases are disabled in production');
+    }
     try {
       const response = await api.post(
         '/api/credits/simulate-payment-success',

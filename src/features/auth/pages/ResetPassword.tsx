@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import PageBackground from '@/shared/components/ui/PageBackground';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import api from '@/shared/lib/api';
 
 
@@ -8,9 +8,10 @@ import { motion } from 'framer-motion';
 import { Shield, CheckCircle, Mail, Key, Lock, Eye, EyeOff, ArrowLeft, ArrowRight } from 'lucide-react';
 
 const ResetPassword = () => {
+  const [searchParams] = useSearchParams();
   const [formData, setFormData] = useState({
-    email: '',
-    token: '',
+    email: searchParams.get('email') || '',
+    token: searchParams.get('token') || searchParams.get('code') || '',
     newPassword: '',
     confirmPassword: ''
   });
@@ -19,7 +20,16 @@ const ResetPassword = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
+  const redirectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    return () => {
+      if (redirectTimerRef.current) {
+        clearTimeout(redirectTimerRef.current);
+      }
+    };
+  }, []);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData(prev => ({
@@ -30,6 +40,10 @@ const ResetPassword = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (formData.newPassword.length < 6) {
+      setError('Password must be at least 6 characters long');
+      return;
+    }
     if (formData.newPassword !== formData.confirmPassword) {
       setError('Passwords do not match');
       return;
@@ -44,7 +58,7 @@ const ResetPassword = () => {
         newPassword: formData.newPassword
       });
       setSuccess(true);
-      setTimeout(() => navigate('/signin'), 3000);
+      redirectTimerRef.current = setTimeout(() => navigate('/signin', { replace: true }), 3000);
     } catch (err: unknown) {
       setError(getErrorMessage(err, 'Failed to reset password'));
     } finally {

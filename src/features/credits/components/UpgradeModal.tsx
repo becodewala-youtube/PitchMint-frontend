@@ -33,6 +33,7 @@ const UpgradeModal = ({ isOpen, onClose }: UpgradeModalProps) => {
   };
 
   const handleDemoUpgrade = async () => {
+    if (!import.meta.env.DEV) return;
     try {
       setDemoLoading(true);
       setError(null);
