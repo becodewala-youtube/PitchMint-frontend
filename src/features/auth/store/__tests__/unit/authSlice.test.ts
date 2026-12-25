@@ -249,7 +249,10 @@ describe('authSlice reducer & actions', () => {
 
       const result = await loadUser()(dispatch, getState, undefined);
 
-      expect(api.get).toHaveBeenCalledWith('/api/auth/user');
+      expect(api.get).toHaveBeenCalledWith(
+        '/api/auth/user',
+        expect.objectContaining({ signal: expect.any(AbortSignal) })
+      );
       expect(result.type).toBe('auth/loadUser/fulfilled');
 
       const nextState = authReducer(
@@ -258,9 +261,10 @@ describe('authSlice reducer & actions', () => {
       );
       expect(nextState.isAuthenticated).toBe(true);
       expect(nextState.user).toEqual(user);
+      expect(nextState.sessionVerificationFailed).toBe(false);
     });
 
-    it('rejects with "No token found" when state has no token', async () => {
+    it('rejects with "No token found" when state and storage have no token', async () => {
       const dispatch = vi.fn();
       const getState = vi.fn(() => ({
         auth: { token: null },
@@ -271,25 +275,164 @@ describe('authSlice reducer & actions', () => {
       expect(result.payload).toBe('No token found');
     });
 
-    it('removes token from localStorage and unauthenticates when API returns error', async () => {
+    it('removes token from localStorage and clears auth state on 401/403', async () => {
       localStorage.setItem('token', 'invalid-token');
       const dispatch = vi.fn();
       const getState = vi.fn(() => ({
         auth: { token: 'invalid-token' },
       }));
-      (api.get as any).mockRejectedValueOnce(new Error('Session invalid'));
+      (api.get as any).mockRejectedValueOnce({
+        response: { status: 401, data: { message: 'Session invalid' } },
+      });
 
       const result = await loadUser()(dispatch, getState, undefined);
 
       expect(result.type).toBe('auth/loadUser/rejected');
+      expect(result.payload).toEqual({ message: 'Session invalid', transient: false });
       expect(localStorage.getItem('token')).toBeNull();
 
       const nextState = authReducer(
         { ...initialState, token: 'invalid-token', isAuthenticated: true },
-        { type: loadUser.rejected.type, payload: 'Session invalid' }
+        { type: loadUser.rejected.type, payload: result.payload }
       );
       expect(nextState.isAuthenticated).toBe(false);
+      expect(nextState.token).toBeNull();
+      expect(nextState.user).toBeNull();
       expect(nextState.error).toBe('Session invalid');
+      expect(nextState.sessionVerificationFailed).toBe(false);
+    });
+
+    it('removes token and rejects when /api/auth/user returns a malformed 200 payload', async () => {
+      localStorage.setItem('token', 'valid-token');
+      const dispatch = vi.fn();
+      const getState = vi.fn(() => ({
+        auth: { token: 'valid-token' },
+      }));
+      (api.get as any).mockResolvedValueOnce({ data: { user: { name: 'Wrapped User' } } });
+
+      const result = await loadUser()(dispatch, getState, undefined);
+
+      expect(result.type).toBe('auth/loadUser/rejected');
+      expect(result.payload).toEqual({ message: 'Invalid user profile response', transient: false });
+      expect(localStorage.getItem('token')).toBeNull();
+    });
+
+    it('preserves stored token and marks verification retryable on transient error', async () => {
+      localStorage.setItem('token', 'valid-token');
+      const dispatch = vi.fn();
+      const getState = vi.fn(() => ({
+        auth: { token: 'valid-token' },
+      }));
+      (api.get as any).mockRejectedValueOnce(new Error('Network Error'));
+
+      const result = await loadUser()(dispatch, getState, undefined);
+
+      expect(result.type).toBe('auth/loadUser/rejected');
+      expect(result.payload).toEqual({ message: 'Network Error', transient: true });
+      expect(localStorage.getItem('token')).toBe('valid-token');
+
+      const nextState = authReducer(
+        { ...initialState, token: 'valid-token', isAuthenticated: false, loading: true },
+        { type: loadUser.rejected.type, payload: result.payload }
+      );
+      expect(nextState.isAuthenticated).toBe(false);
+      expect(nextState.token).toBeNull();
+      expect(nextState.user).toBeNull();
+      expect(nextState.sessionVerificationFailed).toBe(true);
+    });
+
+    it('keeps existing verified user session intact if background refresh hits transient error', () => {
+      const existingUser = { _id: '1', name: 'Loaded User', email: 'l@test.com', isPremium: false, credits: 5 };
+      const nextState = authReducer(
+        {
+          user: existingUser,
+          token: 'valid-token',
+          isAuthenticated: true,
+          loading: true,
+          error: null,
+          sessionVerificationFailed: false,
+        },
+        { type: loadUser.rejected.type, payload: { message: 'timeout', transient: true } }
+      );
+
+      expect(nextState.isAuthenticated).toBe(true);
+      expect(nextState.token).toBe('valid-token');
+      expect(nextState.user).toEqual(existingUser);
+      expect(nextState.sessionVerificationFailed).toBe(false);
+      expect(nextState.error).toBe('timeout');
+    });
+
+    it('ignores aborted loadUser rejections', () => {
+      const activeState = {
+        ...initialState,
+        token: 'valid-token',
+        loading: true,
+        isAuthenticated: false,
+      };
+      const nextState = authReducer(activeState, {
+        type: loadUser.rejected.type,
+        meta: { aborted: true },
+        payload: 'Request cancelled',
+      });
+      expect(nextState).toEqual(activeState);
+    });
+  });
+
+  describe('token & payload validation guards', () => {
+    it('rejects malformed signin response without persisting token', async () => {
+      const dispatch = vi.fn();
+      const getState = vi.fn();
+      (api.post as any).mockResolvedValueOnce({ data: { token: 'undefined', user: null } });
+
+      const result = await signin({ email: 'test@test.com', password: 'password' })(
+        dispatch,
+        getState,
+        undefined
+      );
+
+      expect(result.type).toBe('auth/signin/rejected');
+      expect(localStorage.getItem('token')).toBeNull();
+    });
+
+    it('does not authenticate in setAuthenticated when payload is invalid', () => {
+      const nextState = authReducer(
+        initialState,
+        setAuthenticated({ token: 'null', user: {} as any })
+      );
+      expect(nextState.isAuthenticated).toBe(false);
+      expect(nextState.token).toBeNull();
+      expect(nextState.user).toBeNull();
+    });
+
+    it('clears expired JWT on module init and starts unauthenticated', async () => {
+      const header = btoa(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));
+      const expiredPayload = btoa(JSON.stringify({ exp: Math.floor(Date.now() / 1000) - 60 }));
+      localStorage.setItem('token', `${header}.${expiredPayload}.sig`);
+
+      vi.resetModules();
+      const freshModule = await import('@/features/auth/store/authSlice');
+      const state = freshModule.default(undefined, { type: '@@INIT' });
+
+      expect(localStorage.getItem('token')).toBeNull();
+      expect(state.token).toBeNull();
+      expect(state.isAuthenticated).toBe(false);
+      expect(state.loading).toBe(false);
+    });
+
+    it('starts unauthenticated while loading when a valid non-expired JWT is present', async () => {
+      const header = btoa(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));
+      const validPayload = btoa(JSON.stringify({ exp: Math.floor(Date.now() / 1000) + 3600 }));
+      const validJwt = `${header}.${validPayload}.sig`;
+      localStorage.setItem('token', validJwt);
+
+      vi.resetModules();
+      const freshModule = await import('@/features/auth/store/authSlice');
+      const state = freshModule.default(undefined, { type: '@@INIT' });
+
+      expect(state.token).toBe(validJwt);
+      expect(state.isAuthenticated).toBe(false);
+      expect(state.loading).toBe(true);
+      expect(state.user).toBeNull();
     });
   });
 });

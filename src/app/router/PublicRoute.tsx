@@ -9,10 +9,10 @@ interface PublicRouteProps {
 }
 
 const PublicRoute = ({ children }: PublicRouteProps) => {
-  const { isAuthenticated } = useSelector((state: RootState) => state.auth);
+  const { isAuthenticated, user } = useSelector((state: RootState) => state.auth);
 
-  // If already logged in, redirect to dashboard
-  if (isAuthenticated) {
+  // If already logged in with loaded profile data, redirect to dashboard
+  if (isAuthenticated && user) {
     return <Navigate to="/dashboard" replace />;
   }
 

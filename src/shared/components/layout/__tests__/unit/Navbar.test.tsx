@@ -130,4 +130,45 @@ describe('Navbar', () => {
     expect(screen.getByText('Investors Directory')).toBeInTheDocument();
     expect(screen.getByText('Credits & Plans')).toBeInTheDocument();
   });
+
+  it('never shows placeholder U avatar or 0 credits when user is null', () => {
+    renderWithProviders(<Navbar />, {
+      route: '/dashboard',
+      preloadedState: {
+        auth: {
+          user: null,
+          token: 'stale-token',
+          isAuthenticated: true,
+          loading: false,
+          error: null,
+        },
+      },
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /open main menu/i }));
+    expect(screen.queryByText('0 credits')).not.toBeInTheDocument();
+    expect(screen.queryByText('U')).not.toBeInTheDocument();
+    expect(screen.getAllByText('Sign In').length).toBeGreaterThanOrEqual(1);
+  });
+
+  it('shows neutral verifying state instead of U/0 credits while loading stored session', () => {
+    renderWithProviders(<Navbar />, {
+      route: '/dashboard',
+      preloadedState: {
+        auth: {
+          user: null,
+          token: 'saved-token',
+          isAuthenticated: false,
+          loading: true,
+          error: null,
+        },
+      },
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /open main menu/i }));
+    expect(screen.getAllByLabelText('Verifying session').length).toBeGreaterThanOrEqual(1);
+    expect(screen.queryByText('0 credits')).not.toBeInTheDocument();
+    expect(screen.queryByText('U')).not.toBeInTheDocument();
+    expect(screen.queryByText('Sign In')).not.toBeInTheDocument();
+  });
 });

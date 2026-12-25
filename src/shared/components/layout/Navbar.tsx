@@ -32,9 +32,11 @@ const Navbar = () => {
   const [showToolsDropdown, setShowToolsDropdown] = useState(false);
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const { user, isAuthenticated } = useSelector(
+  const { user, token, isAuthenticated, loading: authLoading } = useSelector(
     (state: RootState) => state.auth
   );
+  const isSessionReady = isAuthenticated && Boolean(user);
+  const isVerifyingSession = authLoading && Boolean(token) && !user;
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const location = useLocation();
@@ -101,7 +103,7 @@ const Navbar = () => {
 
             {/* Desktop Navigation */}
             <div className="hidden lg:ml-6 lg:flex lg:items-center lg:space-x-2 xl:space-x-4">
-              {isAuthenticated ? (
+              {isSessionReady ? (
                 <>
                   <Link
                     to="/dashboard"
@@ -229,6 +231,14 @@ const Navbar = () => {
                     </div>
                   </div>
                 </>
+              ) : isVerifyingSession ? (
+                <div
+                  aria-label="Verifying session"
+                  className="flex items-center gap-3"
+                >
+                  <div className="w-20 h-8 rounded-lg bg-white/5 animate-pulse" />
+                  <div className="w-8 h-8 rounded-full bg-white/5 animate-pulse" />
+                </div>
               ) : isLandingPage ? (
                 <div className="flex items-center gap-10">
                   <div className="hidden lg:flex items-center gap-8 text-[14px] font-medium text-gray-300">
@@ -284,7 +294,7 @@ const Navbar = () => {
         {isOpen && (
           <div className="lg:hidden border-t border-white/10 bg-[#0a0a0a]/95 backdrop-blur-xl max-h-[calc(100dvh-4rem)] overflow-y-auto">
             <div className="px-4 pt-3 pb-8 space-y-4">
-              {isAuthenticated ? (
+              {isSessionReady ? (
                 <>
                   {/* User Profile Card */}
                   <div className="p-3.5 rounded-xl bg-white/[0.02] border border-white/5">
@@ -469,6 +479,17 @@ const Navbar = () => {
                     </button>
                   </div>
                 </>
+              ) : isVerifyingSession ? (
+                <div
+                  aria-label="Verifying session"
+                  className="p-4 rounded-xl bg-white/[0.02] border border-white/5 flex items-center gap-3"
+                >
+                  <div className="w-10 h-10 rounded-full bg-white/10 animate-pulse shrink-0" />
+                  <div className="flex-1 space-y-2">
+                    <div className="h-3.5 w-28 rounded bg-white/10 animate-pulse" />
+                    <div className="h-3 w-20 rounded bg-white/5 animate-pulse" />
+                  </div>
+                </div>
               ) : (
                 <div className="flex flex-col gap-3 pt-2">
                   {!isSigninPage && (

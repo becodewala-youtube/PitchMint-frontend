@@ -1,9 +1,10 @@
 import axios from 'axios';
-import { API_URL } from '@/config/constants';
+import { API_URL, APP_CONFIG } from '@/config/constants';
 import '@/shared/utils/error.util';
 
 const api = axios.create({
-  baseURL: API_URL
+  baseURL: API_URL,
+  timeout: APP_CONFIG.apiTimeout,
 });
 
 api.interceptors.request.use((config) => {
