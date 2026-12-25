@@ -11,41 +11,44 @@ permissions:
   contents: read
 
 concurrency:
-  group: frontend-e2e-${{ github.event.workflow_run.head_sha }}
+  group: frontend-e2e-${{ github.event.workflow_run.head_sha || github.sha }}
   cancel-in-progress: false
 
 jobs:
   e2e:
     if: >-
-      github.event_name == 'workflow_run' &&
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'workflow_run' &&
       github.event.workflow_run.conclusion == 'success' &&
-      github.event.workflow_run.head_branch == 'master'
+      github.event.workflow_run.head_branch == 'master')
 
     runs-on: ubuntu-latest
 
     services:
       mongodb:
-        image: mongo:6.0
+        image: mongo:6.0@sha256:8b6d8f5bbedb25cb73517b65cf99f13aeb75ad5b157a56c479287a840bbad3ac
         ports:
           - 27017:27017
 
     steps:
       - name: Checkout frontend
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          ref: ${{ github.event.workflow_run.head_sha }}
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
           path: frontend
+          persist-credentials: false
 
       - name: Checkout backend
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: becodewala-youtube/PitchMint-Backend
           ref: master
           path: backend
           token: ${{ secrets.PAT }}
+          persist-credentials: false
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 20
 
@@ -70,12 +73,25 @@ jobs:
           VITE_API_URL: "http://localhost:5000"
         run: npm run test:e2e
 
+      - name: Upload Playwright report and traces on failure
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: playwright-failure-artifacts
+          path: |
+            ./frontend/playwright-report/
+            ./frontend/test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+
       - name: Save E2E validated SHA
+        if: github.event_name == 'workflow_run'
         working-directory: ./frontend
         run: echo "${{ github.event.workflow_run.head_sha }}" > validated-sha.txt
 
       - name: Upload validated SHA
-        uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_run'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: validated-sha
           path: ./frontend/validated-sha.txt
