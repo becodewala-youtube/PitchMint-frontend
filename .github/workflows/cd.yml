@@ -25,24 +25,31 @@ jobs:
 
     steps:
       - name: Download validated SHA
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: validated-sha
           github-token: ${{ secrets.GITHUB_TOKEN }}
           run-id: ${{ github.event.workflow_run.id }}
 
-      - name: Read validated SHA
+      - name: Validate and export commit SHA
         id: get_sha
-        run: echo "VALIDATED_SHA=$(cat validated-sha.txt)" >> $GITHUB_ENV
+        run: |
+          SHA="$(tr -d '[:space:]' < validated-sha.txt)"
+          if ! [[ "${SHA}" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "Invalid validated SHA format: '${SHA}'"
+            exit 1
+          fi
+          echo "VALIDATED_SHA=${SHA}" >> "$GITHUB_ENV"
 
       - name: Checkout exact validated commit
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: ${{ env.VALIDATED_SHA }}
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 20
           cache: npm
@@ -54,6 +61,12 @@ jobs:
       - name: Build production bundle
         env:
           VITE_API_URL: ${{ secrets.VITE_API_URL }}
+          VITE_SENTRY_DSN: ${{ secrets.VITE_SENTRY_DSN }}
+          VITE_GOOGLE_CLIENT_ID: ${{ secrets.VITE_GOOGLE_CLIENT_ID }}
+          VITE_EMAILJS_SERVICE_ID: ${{ secrets.VITE_EMAILJS_SERVICE_ID }}
+          VITE_EMAILJS_TEMPLATE_ID: ${{ secrets.VITE_EMAILJS_TEMPLATE_ID }}
+          VITE_EMAIL_PUBLIC_KEY: ${{ secrets.VITE_EMAIL_PUBLIC_KEY }}
+          VITE_EMAILJS_EMAILID: ${{ secrets.VITE_EMAILJS_EMAILID }}
         run: npm run build
 
       - name: Deploy to Vercel
@@ -67,4 +80,4 @@ jobs:
             exit 1
           fi
 
-          npx vercel --prod --token="${VERCEL_TOKEN}" --scope="${VERCEL_ORG_ID}" --project="${VERCEL_PROJECT_ID}" --yes
+          npx --yes vercel@69.10.0 --prod --token="${VERCEL_TOKEN}" --scope="${VERCEL_ORG_ID}" --project="${VERCEL_PROJECT_ID}" --yes
