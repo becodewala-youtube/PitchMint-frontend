@@ -56,4 +56,25 @@ describe('PublicRoute component', () => {
     expect(screen.queryByText('Public Signin Content')).not.toBeInTheDocument();
     expect(screen.getByText('Dashboard Screen')).toBeInTheDocument();
   });
+
+  it('renders public content when isAuthenticated is true but user is missing', () => {
+    renderWithProviders(
+      <PublicRoute>
+        <div>Public Signin Content</div>
+      </PublicRoute>,
+      {
+        preloadedState: {
+          auth: {
+            loading: false,
+            token: 'stale-token',
+            user: null,
+            isAuthenticated: true,
+            error: null,
+          },
+        },
+      }
+    );
+
+    expect(screen.getByText('Public Signin Content')).toBeInTheDocument();
+  });
 });

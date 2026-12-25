@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import api from '@/shared/lib/api';
+import { APP_CONFIG } from '@/config/constants';
 
 describe('API Client & Interceptors (api.ts)', () => {
   beforeEach(() => {
@@ -11,8 +12,9 @@ describe('API Client & Interceptors (api.ts)', () => {
     localStorage.clear();
   });
 
-  it('has base URL set to API_URL', () => {
+  it('has base URL set to API_URL and default timeout configured', () => {
     expect(api.defaults.baseURL).toBeDefined();
+    expect(api.defaults.timeout).toBe(APP_CONFIG.apiTimeout);
   });
 
   it('attaches Authorization header if token exists in localStorage', async () => {

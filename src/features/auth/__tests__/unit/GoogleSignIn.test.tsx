@@ -117,4 +117,40 @@ describe('GoogleSignIn component', () => {
 
     expect(onError).toHaveBeenCalledWith('Google OAuth failed');
   });
+
+  it('rejects malformed Google auth response without saving token', async () => {
+    localStorage.clear();
+    let credentialCallback: (response: { credential: string }) => Promise<void> = () => Promise.resolve();
+
+    (window as any).google = {
+      accounts: {
+        id: {
+          initialize: vi.fn(({ callback }) => {
+            credentialCallback = callback;
+          }),
+          renderButton: vi.fn(),
+        },
+      },
+    };
+
+    (api.post as any).mockResolvedValueOnce({
+      data: {
+        token: 'google-jwt-token',
+        user: null,
+      },
+    });
+
+    const onError = vi.fn();
+    renderWithProviders(<GoogleSignIn onError={onError} />);
+
+    const script = document.querySelector('script[src="https://accounts.google.com/gsi/client"]');
+    if (script && (script as any).onload) {
+      (script as any).onload();
+    }
+
+    await credentialCallback({ credential: 'mock-google-credential' });
+
+    expect(localStorage.getItem('token')).toBeNull();
+    expect(onError).toHaveBeenCalledWith('Invalid authentication response from server');
+  });
 });

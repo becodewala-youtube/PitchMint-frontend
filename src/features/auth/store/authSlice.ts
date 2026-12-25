@@ -17,18 +17,86 @@ interface AuthState {
   isAuthenticated: boolean;
   loading: boolean;
   error: string | null;
+  sessionVerificationFailed?: boolean;
 }
 
-// Get token from localStorage
-const token = localStorage.getItem('token');
+interface LoadUserRejectPayload {
+  message: string;
+  transient: boolean;
+}
+
+const removeStoredToken = (): void => {
+  try {
+    localStorage.removeItem('token');
+  } catch {
+    // Ignore storage access errors in restricted browsing contexts
+  }
+};
+
+export const isValidTokenString = (value: unknown): value is string => {
+  if (typeof value !== 'string') return false;
+  const trimmed = value.trim();
+  return trimmed.length > 0 && trimmed !== 'undefined' && trimmed !== 'null';
+};
+
+export const isValidUser = (value: unknown): value is User => {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    return false;
+  }
+  const candidate = value as Record<string, unknown>;
+  return (
+    typeof candidate._id === 'string' &&
+    candidate._id.trim().length > 0 &&
+    typeof candidate.email === 'string' &&
+    candidate.email.trim().length > 0
+  );
+};
+
+const isJwtExpired = (rawToken: string): boolean => {
+  const parts = rawToken.split('.');
+  if (parts.length !== 3) {
+    return false;
+  }
+  try {
+    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const padded = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), '=');
+    const decoded = atob(padded);
+    const payload = JSON.parse(decoded) as { exp?: unknown };
+    if (typeof payload.exp === 'number') {
+      return Date.now() >= payload.exp * 1000;
+    }
+    return false;
+  } catch {
+    return false;
+  }
+};
+
+const getStoredToken = (): string | null => {
+  try {
+    const stored = localStorage.getItem('token');
+    if (!isValidTokenString(stored) || isJwtExpired(stored)) {
+      if (stored !== null) {
+        removeStoredToken();
+      }
+      return null;
+    }
+    return stored;
+  } catch {
+    return null;
+  }
+};
+
+// Get validated token from localStorage (never assume authenticated until user profile loads)
+const token = getStoredToken();
 
 // Don't get user from localStorage - let loadUser handle it to prevent PII leakage
 const initialState: AuthState = {
   user: null,
   token,
-  isAuthenticated: !!token,
+  isAuthenticated: false,
   loading: !!token,
   error: null,
+  sessionVerificationFailed: false,
 };
 
 // Register User - NO TOKEN/USER STORAGE YET
@@ -53,7 +121,11 @@ export const signin = createAsyncThunk(
   async (userData: { email: string; password: string }, { rejectWithValue }) => {
     try {
       const response = await api.post(`/api/auth/signin`, userData);
-      
+
+      if (!isValidTokenString(response.data?.token) || !isValidUser(response.data?.user)) {
+        return rejectWithValue('Invalid authentication response from server');
+      }
+
       localStorage.setItem('token', response.data.token);
       
       return response.data;
@@ -73,6 +145,10 @@ export const verifyEmail = createAsyncThunk(
   async (verificationData: { email: string; token: string }, { rejectWithValue }) => {
     try {
       const response = await api.post(`/api/auth/verify-email`, verificationData);
+
+      if (!isValidTokenString(response.data?.token) || !isValidUser(response.data?.user)) {
+        return rejectWithValue('Invalid verification response from server');
+      }
       
       // ✅ NOW store the token after successful verification
       localStorage.setItem('token', response.data.token);
@@ -87,22 +163,58 @@ export const verifyEmail = createAsyncThunk(
 // Load User
 export const loadUser = createAsyncThunk(
   'auth/loadUser',
-  async (_, { getState, rejectWithValue }) => {
+  async (_, { getState, rejectWithValue, signal }) => {
     try {
       const state = getState() as { auth: { token: string | null } };
+      const activeToken = isValidTokenString(state.auth.token)
+        ? state.auth.token
+        : getStoredToken();
       
-      if (!state.auth.token) {
+      if (!activeToken || isJwtExpired(activeToken)) {
+        removeStoredToken();
         return rejectWithValue('No token found');
       }
       
-      // Let the api client handle auth headers via interceptors, but we can pass it if we want.
-      // The shared api client already adds the token from localStorage automatically.
-      const response = await api.get(`/api/auth/user`);
+      // The shared api client adds the Authorization header from localStorage automatically.
+      const response = await api.get(`/api/auth/user`, { signal });
+
+      if (!isValidUser(response.data)) {
+        removeStoredToken();
+        return rejectWithValue({
+          message: 'Invalid user profile response',
+          transient: false,
+        } satisfies LoadUserRejectPayload);
+      }
       
       return response.data;
     } catch (error: unknown) {
-      localStorage.removeItem('token');
-      return rejectWithValue(getErrorMessage(error, 'Failed to load user'));
+      const errObj = error as {
+        code?: string;
+        name?: string;
+        response?: { status?: number };
+      } | null;
+
+      if (signal?.aborted || errObj?.code === 'ERR_CANCELED' || errObj?.name === 'CanceledError') {
+        return rejectWithValue('Request cancelled');
+      }
+
+      const status = errObj?.response?.status;
+      const isAuthFailure = status === 401 || status === 403;
+      const message = getErrorMessage(error, 'Failed to load user');
+
+      if (isAuthFailure) {
+        removeStoredToken();
+        return rejectWithValue({
+          message,
+          transient: false,
+        } satisfies LoadUserRejectPayload);
+      }
+
+      // Preserve stored token on transient network/server/timeout errors so the user can retry
+      return rejectWithValue({
+        message,
+        transient: true,
+      } satisfies LoadUserRejectPayload);
     }
   }
 );
@@ -112,11 +224,13 @@ const authSlice = createSlice({
   initialState,
   reducers: {
     logout: (state) => {
-      localStorage.removeItem('token');
+      removeStoredToken();
       state.token = null;
       state.user = null;
       state.isAuthenticated = false;
       state.loading = false;
+      state.error = null;
+      state.sessionVerificationFailed = false;
     },
     clearError: (state) => {
       state.error = null;
@@ -127,11 +241,21 @@ const authSlice = createSlice({
       }
     },
     setAuthenticated: (state, action: PayloadAction<{ token: string; user: User }>) => {
+      if (!isValidTokenString(action.payload.token) || !isValidUser(action.payload.user)) {
+        state.token = null;
+        state.user = null;
+        state.isAuthenticated = false;
+        state.loading = false;
+        state.error = 'Invalid authentication response from server';
+        state.sessionVerificationFailed = false;
+        return;
+      }
       state.token = action.payload.token;
       state.user = action.payload.user;
       state.isAuthenticated = true;
       state.loading = false;
       state.error = null;
+      state.sessionVerificationFailed = false;
     }
   },
   extraReducers: (builder) => {
@@ -162,6 +286,8 @@ const authSlice = createSlice({
         state.isAuthenticated = true;
         state.token = action.payload.token;
         state.user = action.payload.user;
+        state.error = null;
+        state.sessionVerificationFailed = false;
       })
       .addCase(verifyEmail.rejected, (state, action) => {
         state.loading = false;
@@ -178,6 +304,8 @@ const authSlice = createSlice({
         state.isAuthenticated = true;
         state.token = action.payload.token;
         state.user = action.payload.user;
+        state.error = null;
+        state.sessionVerificationFailed = false;
       })
       .addCase(signin.rejected, (state, action) => {
         state.loading = false;
@@ -187,16 +315,41 @@ const authSlice = createSlice({
       // Load User
       .addCase(loadUser.pending, (state) => {
         state.loading = true;
+        state.error = null;
+        state.sessionVerificationFailed = false;
       })
       .addCase(loadUser.fulfilled, (state, action: PayloadAction<User>) => {
         state.loading = false;
         state.isAuthenticated = true;
+        state.token = state.token || getStoredToken();
         state.user = action.payload;
+        state.error = null;
+        state.sessionVerificationFailed = false;
       })
       .addCase(loadUser.rejected, (state, action) => {
+        if (action.meta?.aborted) {
+          return;
+        }
+        const payload = action.payload as string | LoadUserRejectPayload | undefined;
+        const message =
+          typeof payload === 'string'
+            ? payload
+            : payload?.message || action.error?.message || 'Failed to load user';
+        const isTransient = typeof payload === 'object' && payload !== null && payload.transient;
+
         state.loading = false;
+        state.error = message;
+
+        // Keep existing verified session intact if a background profile refresh hits a transient error
+        if (isTransient && state.user) {
+          state.sessionVerificationFailed = false;
+          return;
+        }
+
         state.isAuthenticated = false;
-        state.error = action.payload as string;
+        state.user = null;
+        state.token = null;
+        state.sessionVerificationFailed = isTransient;
       });
   }
 });

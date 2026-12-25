@@ -2,7 +2,7 @@ import { useEffect, useCallback } from 'react';
 import { useAppDispatch } from '@/shared/hooks';
 import { useNavigate } from 'react-router-dom';
 import api from '@/shared/lib/api';
-import { setAuthenticated } from '@/features/auth/store/authSlice';
+import { setAuthenticated, isValidTokenString, isValidUser } from '@/features/auth/store/authSlice';
 
 
 interface GoogleSignInProps {
@@ -19,6 +19,10 @@ const GoogleSignIn = ({ onSuccess, onError }: GoogleSignInProps) => {
       const result = await api.post(`/api/auth/google`, {
         credential: response.credential,
       });
+
+      if (!isValidTokenString(result.data?.token) || !isValidUser(result.data?.user)) {
+        throw new Error('Invalid authentication response from server');
+      }
 
       // CRITICAL FIX: Store token in localStorage (do not store full user object)
       localStorage.setItem('token', result.data.token);
