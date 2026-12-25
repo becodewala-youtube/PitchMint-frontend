@@ -1,4 +1,4 @@
-import { useEffect, useCallback } from 'react';
+import { useEffect, useCallback, useRef } from 'react';
 import { useAppDispatch } from '@/shared/hooks';
 import { useNavigate } from 'react-router-dom';
 import api from '@/shared/lib/api';
@@ -13,6 +13,13 @@ interface GoogleSignInProps {
 const GoogleSignIn = ({ onSuccess, onError }: GoogleSignInProps) => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
+  const onSuccessRef = useRef(onSuccess);
+  const onErrorRef = useRef(onError);
+
+  useEffect(() => {
+    onSuccessRef.current = onSuccess;
+    onErrorRef.current = onError;
+  }, [onSuccess, onError]);
 
   const handleCredentialResponse = useCallback(async (response: { credential: string }) => {
     try {
@@ -29,26 +36,25 @@ const GoogleSignIn = ({ onSuccess, onError }: GoogleSignInProps) => {
         user: result.data.user
       }));
 
-      if (onSuccess) {
-        onSuccess();
+      if (onSuccessRef.current) {
+        onSuccessRef.current();
       } else {
         navigate('/dashboard');
       }
     } catch (error: unknown) {
       const errorMessage = getErrorMessage(error, 'Google sign-in failed');
-      if (onError) {
-        onError(errorMessage);
+      if (onErrorRef.current) {
+        onErrorRef.current(errorMessage);
       }
     }
-  }, [dispatch, navigate, onSuccess, onError]);
+  }, [dispatch, navigate]);
 
   useEffect(() => {
-    // Load Google Sign-In script
+    // Load Google Sign-In script once per mount (not on every parent re-render)
     const script = document.createElement('script');
     script.src = 'https://accounts.google.com/gsi/client';
     script.async = true;
     script.defer = true;
-    document.body.appendChild(script);
 
     script.onload = () => {
       if (window.google) {
@@ -74,7 +80,15 @@ const GoogleSignIn = ({ onSuccess, onError }: GoogleSignInProps) => {
       }
     };
 
+    script.onerror = () => {
+      onErrorRef.current?.('Failed to load Google Sign-In');
+    };
+
+    document.body.appendChild(script);
+
     return () => {
+      script.onload = null;
+      script.onerror = null;
       if (document.body.contains(script)) {
         document.body.removeChild(script);
       }

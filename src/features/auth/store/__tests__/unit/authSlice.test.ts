@@ -191,6 +191,33 @@ describe('authSlice reducer & actions', () => {
       expect(nextState.loading).toBe(false);
       expect(nextState.error).toBe('Invalid email or password');
     });
+
+    it('returns structured { message, emailNotVerified } payload and keeps state.error a string', async () => {
+      const dispatch = vi.fn();
+      const getState = vi.fn();
+      (api.post as any).mockRejectedValueOnce({
+        response: { status: 403, data: { message: 'Please verify your email', emailNotVerified: true } },
+      });
+
+      const result = await signin({ email: 'unverified@test.com', password: 'secret' })(
+        dispatch,
+        getState,
+        undefined
+      );
+
+      expect(result.type).toBe('auth/signin/rejected');
+      expect(result.payload).toEqual({
+        message: 'Please verify your email',
+        emailNotVerified: true,
+      });
+
+      const nextState = authReducer(initialState, {
+        type: signin.rejected.type,
+        payload: result.payload,
+      });
+      expect(nextState.loading).toBe(false);
+      expect(nextState.error).toBe('Please verify your email');
+    });
   });
 
   describe('verifyEmail async thunk', () => {
