@@ -1,4 +1,3 @@
-import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
@@ -13,6 +12,7 @@ import {
 import { RealisticDeckIcon, RealisticPitchArenaIcon } from './DashboardIcons';
 import type { Idea } from '@/features/ideas/store/ideaSlice';
 import ShimmerButton from '@/shared/components/ui/ShimmerButton';
+import { useDialogA11y } from '@/shared/hooks/useDialogA11y';
 import {
   getIdeaDeliverables,
   getIdeaScores,
@@ -26,15 +26,7 @@ interface IdeaInspectorDrawerProps {
 
 const IdeaInspectorDrawer = ({ idea, onClose }: IdeaInspectorDrawerProps) => {
   const navigate = useNavigate();
-
-  useEffect(() => {
-    if (!idea) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [idea, onClose]);
+  const dialogRef = useDialogA11y<HTMLElement>(Boolean(idea), onClose);
 
   const scores = idea ? getIdeaScores(idea) : null;
   const deliverables = idea ? getIdeaDeliverables(idea) : null;
@@ -53,6 +45,7 @@ const IdeaInspectorDrawer = ({ idea, onClose }: IdeaInspectorDrawerProps) => {
           />
 
           <motion.aside
+            ref={dialogRef}
             role="dialog"
             aria-modal="true"
             aria-label="Idea quick inspector"

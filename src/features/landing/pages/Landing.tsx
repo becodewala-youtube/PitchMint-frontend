@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { useSelector } from "react-redux";
@@ -11,6 +11,7 @@ import {
   LayoutTemplate,
   Target,
   Play,
+  Pause,
   Users,
   CreditCard,
   TrendingUp
@@ -130,6 +131,20 @@ const Landing = () => {
   const { isAuthenticated } = useSelector((state: RootState) => state.auth);
 
   const [activeFaq, setActiveFaq] = useState<number | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const [isVideoPlaying, setIsVideoPlaying] = useState(true);
+
+  const toggleDemoVideo = () => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (video.paused) {
+      void video.play();
+      setIsVideoPlaying(true);
+    } else {
+      video.pause();
+      setIsVideoPlaying(false);
+    }
+  };
 
   useEffect(() => {
     if (isAuthenticated) {
@@ -262,12 +277,13 @@ const Landing = () => {
             transition={{ duration: 0.6, delay: 0.2, ease: "easeOut" }}
             className="w-full text-base md:text-lg tracking-tight font-light mb-12 text-gray-300 flex justify-center"
           >
-            <span
+            <button
+              type="button"
               className="inline-flex items-center cursor-pointer hover:text-white transition-colors duration-300 pb-0.5 border-b border-gray-400"
               onClick={() => navigate("/signup")}
             >
               achieve in 1 week what took me 3 months in validation ↗
-            </span>
+            </button>
           </motion.div>
 
           {/* Buttons */}
@@ -278,6 +294,7 @@ const Landing = () => {
             className="flex items-center justify-center gap-4 flex-wrap"
           >
             <button
+              type="button"
               onClick={() => navigate("/signup")}
               className="btn-primary gap-2 px-6 py-2.5"
             >
@@ -285,10 +302,11 @@ const Landing = () => {
               Get Started
             </button>
             <button
-              onClick={() => navigate("/signin")}
+              type="button"
+              onClick={() => navigate("/signup")}
               className="btn-secondary gap-2 px-6 py-2.5"
             >
-              <ArrowRight className="w-4 h-4" />
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
               Check Pro
             </button>
           </motion.div>
@@ -404,13 +422,32 @@ const Landing = () => {
                 className="absolute inset-0 pt-8 w-full h-full object-cover opacity-40 grayscale"
                 alt="Dashboard Mockup"
               />
-              <video src={Demo} autoPlay loop muted playsInline className="absolute inset-0 pt-8 w-full h-full object-cover opacity-60 group-hover:opacity-100 transition-opacity duration-300"></video>
+              <video
+                ref={videoRef}
+                src={Demo}
+                autoPlay
+                loop
+                muted
+                playsInline
+                aria-label="PitchMint dashboard demo"
+                className="absolute inset-0 pt-8 w-full h-full object-cover opacity-60 group-hover:opacity-100 transition-opacity duration-300"
+              ></video>
 
-              {/* Large Red Play Button Overlay */}
-              <div className="absolute inset-0 flex items-center justify-center z-30">
-                <div className="w-20 h-20 rounded-full bg-[#ff0000] flex items-center justify-center shadow-[0_0_30px_rgba(255,0,0,0.4)] transform group-hover:scale-110 transition-transform duration-300 cursor-pointer">
-                  <Play className="w-8 h-8 text-white ml-1 fill-white" />
-                </div>
+              {/* Play / Pause Button Overlay */}
+              <div className="absolute inset-0 flex items-center justify-center z-30 pointer-events-none">
+                <button
+                  type="button"
+                  onClick={toggleDemoVideo}
+                  aria-label={isVideoPlaying ? "Pause demo video" : "Play demo video"}
+                  aria-pressed={!isVideoPlaying}
+                  className="pointer-events-auto w-20 h-20 rounded-full bg-[#ff0000] flex items-center justify-center shadow-[0_0_30px_rgba(255,0,0,0.4)] transform group-hover:scale-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black transition-transform duration-300 cursor-pointer"
+                >
+                  {isVideoPlaying ? (
+                    <Pause className="w-8 h-8 text-white fill-white" aria-hidden="true" />
+                  ) : (
+                    <Play className="w-8 h-8 text-white ml-1 fill-white" aria-hidden="true" />
+                  )}
+                </button>
               </div>
             </div>
           </div>
@@ -450,7 +487,7 @@ const Landing = () => {
                   className="p-8 border-b border-white/5 relative group cursor-pointer hover:bg-white/[0.02] transition-colors"
                 >
                   <div className="absolute left-0 top-1/2 -translate-y-1/2 w-[2px] h-0 bg-purple-500 group-hover:h-full transition-all duration-300"></div>
-                  <h4 className="text-[17px] font-semibold mb-2 text-white">{item.step}. {item.title}</h4>
+                  <h3 className="text-[17px] font-semibold mb-2 text-white">{item.step}. {item.title}</h3>
                   <p className="text-[14px] text-gray-400 leading-relaxed">
                     {item.desc}
                   </p>
@@ -561,7 +598,7 @@ const Landing = () => {
       </section>
 
       {/* Testimonials */}
-      <section className="w-full py-24 md:py-32 relative bg-[#000000] overflow-hidden">
+      <section id="testimonials" className="w-full py-24 md:py-32 relative bg-[#000000] overflow-hidden">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
           <motion.h2
             initial={{ opacity: 0, y: 20 }}
@@ -692,8 +729,8 @@ const Landing = () => {
               Get Started
             </button>
 
-            <a href="#" className="text-[14px] font-medium text-gray-300 hover:text-white transition-colors flex items-center gap-1 border-b border-gray-500 hover:border-gray-300 pb-0.5">
-              See what our investors say <ArrowRight className="w-3.5 h-3.5" />
+            <a href="#testimonials" className="text-[14px] font-medium text-gray-300 hover:text-white transition-colors flex items-center gap-1 border-b border-gray-500 hover:border-gray-300 pb-0.5">
+              See what our investors say <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
             </a>
           </div>
         </motion.div>

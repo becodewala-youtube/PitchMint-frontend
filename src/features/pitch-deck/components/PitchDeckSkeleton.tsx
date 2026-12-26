@@ -1,6 +1,6 @@
 const SlideSkeleton = () => {
   return (
-    <div className="w-full space-y-4">
+    <div role="status" aria-busy="true" aria-label="Loading pitch deck" className="w-full space-y-4">
       <div className="w-full bg-[#0a0a0a]/95 border border-white/10 p-6 rounded-[18px] shadow-sm">
         <div className="flex justify-between items-center mb-6 pb-3 border-b border-white/5">
           <div className="w-8 h-8 bg-white/10 rounded-lg animate-pulse"></div>

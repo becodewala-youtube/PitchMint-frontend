@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import ActivityHistorySkeleton from '@/features/dashboard/components/ActivityHistorySkeleton';
 import BackButton from '@/shared/components/ui/BackButton';
+import { useDialogA11y } from '@/shared/hooks/useDialogA11y';
 
 // ============ ALL EXISTING INTERFACES ============
 interface BaseActivity {
@@ -224,6 +225,7 @@ const History = () => {
   const [selectedFilter, setSelectedFilter] = useState('all');
   const [selectedActivity, setSelectedActivity] = useState<ActivityRecord | null>(null);
   const [showModal, setShowModal] = useState(false);
+  const modalRef = useDialogA11y(showModal, () => setShowModal(false));
   const dispatch = useDispatch<AppDispatch>();
   const { history, loading, fetchedOnce } = useSelector(
     (state: RootState) => state.history
@@ -822,6 +824,10 @@ const History = () => {
               />
               
               <motion.div 
+                ref={modalRef}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="activity-detail-modal-title"
                 className="relative bg-[#0a0a0a] border border-white/10 rounded-2xl max-w-3xl w-full max-h-[85vh] overflow-hidden shadow-2xl text-white z-10"
                 initial={{ scale: 0.95, y: 10 }}
                 animate={{ scale: 1, y: 0 }}
@@ -835,11 +841,11 @@ const History = () => {
                       {(() => {
                         const Icon = getServiceIcon(selectedActivity.serviceType);
                         const config = getServiceConfig(selectedActivity.serviceType);
-                        return <Icon className={`w-4 h-4 ${config.color}`} />;
+                        return <Icon className={`w-4 h-4 ${config.color}`} aria-hidden="true" />;
                       })()}
                     </div>
                     <div>
-                      <h2 className="text-[13px] sm:text-[14px] font-semibold text-white">
+                      <h2 id="activity-detail-modal-title" className="text-[13px] sm:text-[14px] font-semibold text-white">
                         {selectedActivity.title}
                       </h2>
                       <p className="text-[10px] text-gray-400">
@@ -854,10 +860,12 @@ const History = () => {
                     </div>
                   </div>
                   <button
+                    type="button"
+                    aria-label="Close activity details"
                     onClick={() => setShowModal(false)}
                     className="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/5 transition-all cursor-pointer"
                   >
-                    <X className="w-4 h-4" />
+                    <X className="w-4 h-4" aria-hidden="true" />
                   </button>
                 </div>
 

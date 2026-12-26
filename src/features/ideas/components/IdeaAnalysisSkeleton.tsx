@@ -1,6 +1,6 @@
 const IdeaAnalysisSkeleton = () => {
   return (
-    <div className="space-y-6">
+    <div role="status" aria-busy="true" aria-label="Loading idea analysis" className="space-y-6">
       {/* Header Skeleton */}
       <div className="flex items-center gap-3 mb-5">
         <div className="w-9 h-9 rounded-xl bg-[#0a0a0a] border border-white/10 animate-pulse" />

@@ -20,7 +20,7 @@ describe('Authentication Integration', () => {
 
     // Wait for the Signin page to load
     const emailInput = await screen.findByLabelText(/Email Address/i);
-    const passwordInput = screen.getByLabelText(/Password/i);
+    const passwordInput = screen.getByLabelText(/Password/i, { selector: 'input' });
     const submitButton = screen.getByRole('button', { name: /Sign in/i });
 
     // Type credentials
@@ -58,7 +58,7 @@ describe('Authentication Integration', () => {
     const { store } = renderWithProviders(<AppRouter />, { route: '/signin' });
 
     const emailInput = await screen.findByLabelText(/Email Address/i);
-    const passwordInput = screen.getByLabelText(/Password/i);
+    const passwordInput = screen.getByLabelText(/Password/i, { selector: 'input' });
     const submitButton = screen.getByRole('button', { name: /Sign in/i });
 
     await user.type(emailInput, 'wrong@example.com');
