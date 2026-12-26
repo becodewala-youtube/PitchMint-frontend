@@ -374,8 +374,7 @@ const CollaborativePitchDeck = () => {
                         </div>
                       </div>
                     ) : (
-                      <div 
-                        className={`prose max-w-none prose-invert`}
+                      <div
                         onClick={() => {
                           setIsEditing(true);
                           setEditContent(slides[currentSlide].content);

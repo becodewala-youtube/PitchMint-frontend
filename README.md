@@ -42,8 +42,12 @@ Create `.env` from `.env.example`:
 | Variable | Description | Example |
 | :--- | :--- | :--- |
 | `VITE_API_URL` | Base URL for `PitchMint-Backend` | `http://localhost:5000` |
+| `VITE_SENTRY_DSN` | Sentry DSN for error monitoring (optional) | `https://example@sentry.io/123` |
 | `VITE_GOOGLE_CLIENT_ID` | Google OAuth Client ID | `YOUR_CLIENT_ID.apps.googleusercontent.com` |
 | `VITE_EMAILJS_SERVICE_ID` | EmailJS service ID (contact form) | `service_xxx` |
+| `VITE_EMAILJS_TEMPLATE_ID` | EmailJS template ID (contact form) | `template_xxx` |
+| `VITE_EMAIL_PUBLIC_KEY` | EmailJS public key (contact form) | `public_xxx` |
+| `VITE_EMAILJS_EMAILID` | Destination receiver email for EmailJS contact form | `contact@example.com` |
 
 ### Development
 
@@ -60,17 +64,18 @@ App runs locally at `http://localhost:5173`.
 ```text
 PitchMint-frontend/
 ├── .agents/                # Architecture, coding, PR, workflow, and design rules/skills
-├── docs/                   # Architecture overview, ADRs, and testing strategy
+├── docs/                   # Architecture overview, ADRs, testing strategy, archive
 ├── e2e/                    # Playwright end-to-end tests
 ├── public/                 # Static assets
 ├── tests/                  # Integration setup & MSW mock handlers
 ├── src/
 │   ├── app/                # App shell, store, providers, and router config/guards
-│   ├── assets/             # Static icons & images
+│   ├── assets/             # Static icons, images, and demo media
 │   ├── config/             # Environment and route constants
 │   ├── features/           # Feature-first modules (auth, dashboard, ideas, pitch-deck, canvas, etc.)
 │   ├── shared/             # Reusable UI primitives, layouts, API client, hooks, utils
-│   └── styles/             # Global CSS & Tailwind setup
+│   ├── styles/             # Global CSS & Tailwind setup
+│   └── main.tsx            # React DOM root mounting and Sentry initialization
 ├── eslint.config.js
 ├── knip.json
 ├── package.json
@@ -90,8 +95,10 @@ PitchMint-frontend/
 | `npm run build` | Build production bundle |
 | `npm run lint` | Run ESLint across the repository |
 | `npm run type-check` | Run TypeScript project check (`tsc -b`) |
-| `npm test -- --run` | Run Vitest unit & integration suite |
-| `npm run test:e2e` | Run Playwright E2E suite |
+| `npm run test:unit` | Run Vitest unit & feature suites under `src/` |
+| `npm run test:integration` | Run Vitest integration suites under `tests/` |
+| `npm run test:coverage` | Run Vitest suite with v8 coverage reporting |
+| `npm run test:e2e` | Run Playwright E2E suite (requires `PitchMint-Backend`) |
 | `npm run check:circular` | Check for circular dependencies via `madge` |
 | `npm run check:unused` | Check for unused files/exports via `knip` |
 
@@ -102,5 +109,6 @@ PitchMint-frontend/
 ```bash
 npm run type-check
 npm run lint
-npm test -- --run
+npm run test:unit
+npm run test:integration
 ```

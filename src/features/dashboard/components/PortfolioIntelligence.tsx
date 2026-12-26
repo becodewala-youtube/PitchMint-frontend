@@ -52,8 +52,8 @@ const PortfolioIntelligence = ({
     { name: 'Market Demand', value: focusScores.marketDemand, avg: stats.avgMarketDemand },
     { name: 'Competition Edge', value: focusScores.competition, avg: stats.avgCompetition },
     { name: 'Monetization', value: focusScores.monetization, avg: stats.avgMonetization },
-    { name: 'Deck Readiness', value: focusDeliv.deck ? 100 : 15, avg: deckPct },
-    { name: 'Pitch Practice', value: focusDeliv.arena ? 100 : 15, avg: arenaPct },
+    { name: 'Deck Readiness', value: focusDeliv.deck ? 100 : 0, avg: deckPct },
+    { name: 'Pitch Practice', value: focusDeliv.arena ? 100 : 0, avg: arenaPct },
   ];
 
   const selectedPoly = vectors

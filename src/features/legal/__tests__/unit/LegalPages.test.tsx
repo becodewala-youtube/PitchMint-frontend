@@ -32,6 +32,12 @@ describe('Legal and Information Pages', () => {
   });
 
   describe('Contact page', () => {
+    beforeEach(() => {
+      vi.stubEnv('VITE_EMAILJS_SERVICE_ID', 'test-service');
+      vi.stubEnv('VITE_EMAILJS_TEMPLATE_ID', 'test-template');
+      vi.stubEnv('VITE_EMAIL_PUBLIC_KEY', 'test-public-key');
+    });
+
     it('renders contact form fields', () => {
       renderWithProviders(<Contact />);
       expect(screen.getByPlaceholderText('Your full name')).toBeInTheDocument();

@@ -1,6 +1,5 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import { renderWithProviders } from '../../../../../tests/setup/test-utils';
-import userEvent from '@testing-library/user-event';
 import { server } from '../../../../../tests/setup/msw/server';
 import { http, HttpResponse } from 'msw';
 import { Routes, Route } from 'react-router-dom';
@@ -64,8 +63,6 @@ describe('PitchDeck Integration', () => {
         });
       })
     );
-
-    const user = userEvent.setup();
 
     renderWithProviders(
       <Routes>

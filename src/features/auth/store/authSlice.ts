@@ -64,9 +64,6 @@ export const signin = createAsyncThunk(
   }
 );
 
-// Export login alias for backwards compatibility
-export const login = signin;
-
 // Verify Email - Store token/user ONLY after verification
 export const verifyEmail = createAsyncThunk(
   'auth/verifyEmail',

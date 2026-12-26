@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { server } from '../../../../../tests/setup/msw/server';
 import AppRouter from '@/app/router/AppRouter';
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach } from 'vitest';
 
 describe('Idea Submission Integration', () => {
   const mockInitialState = {

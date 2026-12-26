@@ -1,8 +1,7 @@
-import { screen, fireEvent } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import IdeaResults from '@/features/ideas/pages/IdeaResults';
 import { renderWithProviders } from '../../../../../tests/setup/test-utils';
-import api from '@/shared/lib/api';
 
 vi.mock('@/shared/lib/api', () => ({
   default: {

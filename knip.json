@@ -1,5 +1,4 @@
 {
   "$schema": "https://unpkg.com/knip@5/overview/configuration-schema.json",
-  "project": ["src/**/*.{ts,tsx}!"],
-  "ignoreDependencies": ["lint-staged"]
+  "project": ["src/**/*.{ts,tsx}!"]
 }

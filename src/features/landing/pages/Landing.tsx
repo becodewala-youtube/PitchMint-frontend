@@ -148,7 +148,7 @@ const Landing = () => {
     },
     {
       question: "Is PitchMint free to use?",
-      answer: "We offer a generous free tier that allows you to run basic validations and access core features. For deeper insights, competitor analysis, and unlimited validations, we offer premium plans."
+      answer: "We offer a generous free tier that allows you to run basic validations and access core features. For deeper insights, competitor analysis, and expanded validation credits, we offer premium plans."
     },
     {
       question: "How are ideas scored?",
@@ -164,7 +164,7 @@ const Landing = () => {
     },
     {
       question: "What is PitchMint Pro?",
-      answer: "Pro unlocks unlimited validations, competitor deep-dives, downloadable pitch decks, and our premium investor matchmaking algorithm."
+      answer: "Pro unlocks expanded validation credits, competitor deep-dives, downloadable pitch decks, and our premium investor matchmaking workflow."
     }
   ];
 
@@ -308,13 +308,13 @@ const Landing = () => {
             Supercharge Your Validation Journey
           </h2>
           {/* Subtle dotted background */}
-          <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMSIgY3k9IjEiIHI9IjEiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC4wNSkiLz48L3N2Zz4=')] [mask-image:radial-gradient(ellipse_at_center,black,transparent)] opacity-50"></div>
+          <div className="absolute inset-0 bg-dot-grid-5 [mask-image:radial-gradient(ellipse_at_center,black,transparent)] opacity-50"></div>
         </motion.div>
 
         {/* Bento Grid Features */}
         <div className="w-full max-w-[2000px] mx-auto border-x border-white/5 bg-[#0a0a0a] relative">
           {/* Subtle dot matrix background */}
-          <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMSIgY3k9IjEiIHI9IjEiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC4wNykiLz48L3N2Zz4=')] pointer-events-none"></div>
+          <div className="absolute inset-0 bg-dot-grid-7 pointer-events-none"></div>
           
           <div className="grid lg:grid-cols-2 relative z-10">
 
@@ -420,7 +420,7 @@ const Landing = () => {
       {/* How it Works Section */}
       <section className="w-full py-24 md:py-32 relative border-b border-white/5 bg-[#050505]">
         {/* Subtle dot matrix background */}
-        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMSIgY3k9IjEiIHI9IjEiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC4wNSkiLz48L3N2Zz4=')] pointer-events-none"></div>
+        <div className="absolute inset-0 bg-dot-grid-5 pointer-events-none"></div>
 
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <motion.h2
@@ -543,8 +543,8 @@ const Landing = () => {
               viewport={{ once: true }}
               className="flex flex-col items-center justify-center py-16 px-4 hover:bg-white/[0.01] transition-colors cursor-default"
             >
-              <span className="text-5xl md:text-[80px] font-bold text-transparent bg-clip-text bg-gradient-to-br from-[#8b5cf6] to-[#4c1d95] mb-4 tracking-tighter leading-none">32,757+</span>
-              <span className="text-xl md:text-2xl font-semibold text-[#8b5cf6] tracking-wide">Validations</span>
+              <span className="text-4xl md:text-[64px] font-bold text-transparent bg-clip-text bg-gradient-to-br from-[#8b5cf6] to-[#4c1d95] mb-4 tracking-tighter leading-none">AI-Powered</span>
+              <span className="text-xl md:text-2xl font-semibold text-[#8b5cf6] tracking-wide">Idea Validations</span>
             </motion.div>
             <motion.div
               initial={{ opacity: 0, scale: 0.9 }}
@@ -553,8 +553,8 @@ const Landing = () => {
               transition={{ delay: 0.1 }}
               className="flex flex-col items-center justify-center py-16 px-4 hover:bg-white/[0.01] transition-colors cursor-default"
             >
-              <span className="text-5xl md:text-[80px] font-bold text-transparent bg-clip-text bg-gradient-to-br from-[#8b5cf6] to-[#4c1d95] mb-4 tracking-tighter leading-none">13,597+</span>
-              <span className="text-xl md:text-2xl font-semibold text-[#8b5cf6] tracking-wide">Founders</span>
+              <span className="text-4xl md:text-[64px] font-bold text-transparent bg-clip-text bg-gradient-to-br from-[#8b5cf6] to-[#4c1d95] mb-4 tracking-tighter leading-none">Founder-First</span>
+              <span className="text-xl md:text-2xl font-semibold text-[#8b5cf6] tracking-wide">Validation Workspace</span>
             </motion.div>
           </div>
         </div>
@@ -681,7 +681,7 @@ const Landing = () => {
               Ready to dive into<br />Startup Validation?
             </h2>
             <p className="text-lg md:text-xl text-gray-200 font-medium mb-10 max-w-xl text-balance">
-              Join 10,000+ founders accelerating their journey.
+              Join founders accelerating their startup journey.
             </p>
 
             <button

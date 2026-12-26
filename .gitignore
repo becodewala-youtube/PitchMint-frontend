@@ -24,6 +24,11 @@ dist-ssr
 *.sln
 *.sw?
 .env
+.env.development
+.env.production
+.env.staging
+.env.test
+!.env.example
 *.timestamp-*
 graphify-out/
 coverage/

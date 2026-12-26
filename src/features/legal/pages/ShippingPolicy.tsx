@@ -78,7 +78,7 @@ const OPTIMAL_REQUIREMENTS = [
   'Stable internet connection (minimum 1 Mbps)',
   'Modern web browser (Chrome, Firefox, Safari, Edge)',
   'JavaScript enabled',
-  'Cookies enabled for authentication',
+  'Browser localStorage enabled for authentication',
 ];
 
 const AVAILABILITY_GUARANTEES = [
@@ -96,11 +96,7 @@ const TOC_ITEMS: LegalTocItem[] = [
 ];
 
 const ShippingPolicy = () => {
-  const updatedLabel = new Date().toLocaleDateString('en-US', {
-    month: 'long',
-    day: 'numeric',
-    year: 'numeric',
-  });
+  const updatedLabel = 'December 6, 2026';
 
   return (
     <LegalEditorialShell
