@@ -1,15 +1,16 @@
-import '@testing-library/jest-dom';import { server } from './msw/server';
+import '@testing-library/jest-dom';
+import { vi } from 'vitest';
+import { server } from './msw/server';
+import '@/shared/utils/error.util';
 
 beforeAll(() => server.listen({ onUnhandledRequest: 'warn' }));
 afterEach(() => server.resetHandlers());
 afterAll(() => server.close());
-import { vi } from 'vitest';
-import '@/shared/utils/error.util';
 
 // Mock environment variables
 Object.defineProperty(window, 'matchMedia', {
   writable: true,
-  value: vi.fn().mockImplementation(query => ({
+  value: vi.fn().mockImplementation((query) => ({
     matches: false,
     media: query,
     onchange: null,
@@ -72,5 +73,3 @@ Object.defineProperty(globalThis, 'ResizeObserver', {
   configurable: true,
   value: MockResizeObserver,
 });
-
-
