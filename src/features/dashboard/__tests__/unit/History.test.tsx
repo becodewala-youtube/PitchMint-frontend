@@ -2,7 +2,6 @@ import { screen, fireEvent } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import History from '@/features/dashboard/pages/History';
 import { renderWithProviders } from '../../../../../tests/setup/test-utils';
-import api from '@/shared/lib/api';
 
 vi.mock('@/shared/lib/api', () => ({
   default: {

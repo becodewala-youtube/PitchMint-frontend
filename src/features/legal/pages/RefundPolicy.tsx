@@ -57,11 +57,7 @@ const TOC_ITEMS: LegalTocItem[] = [
 ];
 
 const RefundPolicy = () => {
-  const updatedLabel = new Date().toLocaleDateString('en-US', {
-    month: 'long',
-    day: 'numeric',
-    year: 'numeric',
-  });
+  const updatedLabel = 'December 6, 2026';
 
   return (
     <LegalEditorialShell

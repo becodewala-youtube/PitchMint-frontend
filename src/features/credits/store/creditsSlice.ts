@@ -48,60 +48,6 @@ export const fetchUserCreditsBalance = createAsyncThunk(
   }
 );
 
-// 🧠 Create checkout session
-export const createCheckoutSession = createAsyncThunk(
-  'credits/createCheckout',
-  async (planId: string, { rejectWithValue }) => {
-    try {
-      const response = await api.post(
-        '/api/credits/create-checkout-session',
-        { planId },
-        { timeout: 10000 }
-      );
-      return response.data;
-    } catch (error: unknown) {
-      let errorMessage = 'Purchase failed. Please try again.';
-      const apiErr = error as ApiError;
-      
-      if (apiErr.code === 'ECONNABORTED') {
-        errorMessage = 'Request timed out. Please check your connection and try again.';
-      } else if (apiErr.response) {
-        errorMessage = apiErr.response.data?.message || `Server error: ${apiErr.response.status}`;
-      } else if (apiErr.request) {
-        errorMessage = 'Network error. Please check your connection.';
-      }
-      
-      return rejectWithValue(errorMessage);
-    }
-  }
-);
-
-// 🧠 Verify payment
-export const verifyPayment = createAsyncThunk(
-  'credits/verifyPayment',
-  async (
-    paymentData: {
-      razorpay_order_id: string;
-      razorpay_payment_id: string;
-      razorpay_signature: string;
-    },
-    { rejectWithValue }
-  ) => {
-    try {
-      const response = await api.post(
-        '/api/credits/verify-payment',
-        paymentData,
-        { timeout: 15000 }
-      );
-      return response.data;
-    } catch (error: unknown) {
-      return rejectWithValue(
-        getErrorMessage(error, 'Payment verification failed. Please contact support if amount was debited.')
-      );
-    }
-  }
-);
-
 // 🧠 Demo purchase (development only)
 export const demoPurchase = createAsyncThunk(
   'credits/demoPurchase',
@@ -149,35 +95,6 @@ const creditsSlice = createSlice({
       // Fetch Balance (Deprecated local state, ignored but fulfilled)
       .addCase(fetchUserCreditsBalance.fulfilled, () => {
         // Handled by auth slice or components reading from auth state
-      })
-      
-      // Create Checkout
-      .addCase(createCheckoutSession.pending, (state) => {
-        state.loading = true;
-        state.error = null;
-      })
-      .addCase(createCheckoutSession.fulfilled, (state) => {
-        state.loading = false;
-      })
-      .addCase(createCheckoutSession.rejected, (state, action) => {
-        state.loading = false;
-        state.error = action.payload as string;
-        state.purchasingPlan = null;
-      })
-      
-      // Verify Payment
-      .addCase(verifyPayment.pending, (state) => {
-        state.loading = true;
-        state.error = null;
-      })
-      .addCase(verifyPayment.fulfilled, (state) => {
-        state.loading = false;
-        state.purchasingPlan = null;
-      })
-      .addCase(verifyPayment.rejected, (state, action) => {
-        state.loading = false;
-        state.error = action.payload as string;
-        state.purchasingPlan = null;
       })
       
       // Demo Purchase

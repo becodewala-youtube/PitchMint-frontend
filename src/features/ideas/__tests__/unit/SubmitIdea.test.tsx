@@ -1,4 +1,4 @@
-import { screen, fireEvent, waitFor } from '@testing-library/react';
+import { screen, fireEvent } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
 import SubmitIdea from '@/features/ideas/pages/SubmitIdea';
 import { renderWithProviders } from '../../../../../tests/setup/test-utils';

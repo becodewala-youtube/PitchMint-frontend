@@ -88,12 +88,6 @@ const Footer = () => {
         <p className="text-[13px] text-gray-500 font-medium">
           © {new Date().getFullYear()} PitchMint. All rights reserved.
         </p>
-        <div className="flex items-center gap-6">
-          <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-            <span className="text-[13px] text-gray-400">All systems operational</span>
-          </div>
-        </div>
       </div>
     </footer>
   );

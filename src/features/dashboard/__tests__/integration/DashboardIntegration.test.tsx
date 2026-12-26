@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import { renderWithProviders } from '../../../../../tests/setup/test-utils';
 import { http, HttpResponse } from 'msw';
 import { server } from '../../../../../tests/setup/msw/server';

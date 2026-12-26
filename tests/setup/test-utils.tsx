@@ -2,7 +2,7 @@ import React, { PropsWithChildren } from 'react';
 import { render, RenderOptions } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { MemoryRouter, MemoryRouterProps, Routes, Route } from 'react-router-dom';
-import { configureStore, EnhancedStore } from '@reduxjs/toolkit';
+import { configureStore } from '@reduxjs/toolkit';
 import authReducer from '@/features/auth/store/authSlice';
 import ideaReducer from '@/features/ideas/store/ideaSlice';
 import historyReducer from '@/features/dashboard/store/historySlice';
