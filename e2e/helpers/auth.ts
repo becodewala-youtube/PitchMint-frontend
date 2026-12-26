@@ -1,4 +1,4 @@
-import { Page } from '@playwright/test';
+import { Page, expect } from '@playwright/test';
 
 export async function createTestUserAndLogin(page: Page) {
   // Use a unique email for each test run to avoid conflicts
@@ -12,25 +12,26 @@ export async function createTestUserAndLogin(page: Page) {
 
   // Navigate to signup
   await page.goto('/signup');
-  
-  await page.getByPlaceholder('John Doe', { exact: false }).fill(testUser.name).catch(() => page.fill('input[type="text"]', testUser.name));
-  await page.getByPlaceholder('you@example.com', { exact: false }).fill(testUser.email).catch(() => page.fill('input[type="email"]', testUser.email));
-  
+
+  await page.locator('input[name="name"]').fill(testUser.name);
+  await page.locator('input[type="email"]').fill(testUser.email);
+
   const passwordInputs = page.locator('input[type="password"]');
   const count = await passwordInputs.count();
+  expect(count).toBeGreaterThanOrEqual(2);
   for (let i = 0; i < count; i++) {
     await passwordInputs.nth(i).fill(testUser.password);
   }
-  
+
   // Submit the form
   await page.click('button[type="submit"]');
 
   // We should be redirected to the verify-email page
   await page.waitForURL(/\/verify-email/);
-  
-  // Since we bypassed email verification in the backend for E2E, we can directly go to signin
+
+  // Since email verification is bypassed in E2E backend mode, proceed to signin
   await page.goto('/signin');
-  
+
   // Login with the new user
   await page.fill('input[type="email"]', testUser.email);
   await page.fill('input[type="password"]', testUser.password);
@@ -50,9 +51,21 @@ export async function login(page: Page, email: string, password: string = 'Passw
   await page.waitForURL('/dashboard');
 }
 
-export async function logout(page: Page) {
-  // Look for the logout button and click it
-  // Using role or text depending on the UI
-  await page.click('button:has-text("Logout"), button[aria-label="Logout"], a:has-text("Log out")');
-  await page.waitForURL('/signin');
+export async function logout(page: Page, userName?: string) {
+  const nav = page.locator('nav');
+  if (userName) {
+    const profileTrigger = nav.getByRole('button', { name: userName }).first();
+    await profileTrigger.hover();
+  }
+
+  const logoutButton = nav.getByRole('button', { name: /log\s*out/i }).first();
+  if (!(await logoutButton.isVisible()) && userName) {
+    // Support click-toggled dropdowns as well as hover dropdowns
+    await nav.getByRole('button', { name: userName }).first().click();
+  }
+
+  await logoutButton.waitFor({ state: 'visible' });
+  await logoutButton.click();
+  // Navbar.handleLogout navigates to '/'
+  await page.waitForURL('/');
 }
