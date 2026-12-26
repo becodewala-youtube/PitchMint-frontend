@@ -112,7 +112,13 @@ const PageBackground: React.FC<PageBackgroundProps> = ({ theme = 'violet' }) => 
       <div className={`absolute inset-0 bg-gradient-to-b from-transparent ${t.mesh} to-transparent`} />
       
       {/* Animated Grid */}
-      <div className={`absolute inset-0 bg-[linear-gradient(${t.grid}_1px,transparent_1px),linear-gradient(90deg,${t.grid}_1px,transparent_1px)] bg-[size:64px_64px]`} />
+      <div
+        className="absolute inset-0"
+        style={{
+          backgroundImage: `linear-gradient(${t.grid} 1px, transparent 1px), linear-gradient(90deg, ${t.grid} 1px, transparent 1px)`,
+          backgroundSize: '64px 64px',
+        }}
+      />
 
       {/* Floating Elements */}
       <div className={`absolute top-20 left-[10%] w-2 h-2 ${t.float1} rounded-full animate-bounce opacity-60`} style={{ animationDuration: '3s', animationDelay: '0s' }}></div>

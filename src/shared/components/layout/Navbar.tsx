@@ -52,7 +52,7 @@ const Navbar = () => {
     };
     
     if (isLandingPage) {
-      window.addEventListener("scroll", handleScroll);
+      window.addEventListener("scroll", handleScroll, { passive: true });
       handleScroll(); // Check initial position
       return () => window.removeEventListener("scroll", handleScroll);
     } else {

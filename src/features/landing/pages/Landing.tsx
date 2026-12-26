@@ -404,7 +404,7 @@ const Landing = () => {
                 className="absolute inset-0 pt-8 w-full h-full object-cover opacity-40 grayscale"
                 alt="Dashboard Mockup"
               />
-              <video src={Demo} autoPlay loop muted playsInline className="absolute inset-0 pt-8 w-full h-full object-cover opacity-60 group-hover:opacity-100 transition-opacity duration-300"></video>
+              <video src={Demo} preload="metadata" autoPlay loop muted playsInline className="absolute inset-0 pt-8 w-full h-full object-cover opacity-60 group-hover:opacity-100 transition-opacity duration-300"></video>
 
               {/* Large Red Play Button Overlay */}
               <div className="absolute inset-0 flex items-center justify-center z-30">

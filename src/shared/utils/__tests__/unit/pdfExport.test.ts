@@ -82,5 +82,15 @@ describe('pdfExport utility', () => {
 
       await expect(exportAllSlidesToPDF(slides, 'fail-deck')).rejects.toThrow('Failed to generate PDF');
     });
+
+    it('paginates long slide content across pages and sanitizes filenames', async () => {
+      const manyLines = Array.from({ length: 45 }, (_, i) => `Line ${i + 1}`);
+      mockPdfInstance.splitTextToSize.mockReturnValueOnce(manyLines);
+
+      await exportAllSlidesToPDF([{ title: 'Long Slide', content: 'x' }], '../my deck/v1!.pdf');
+
+      expect(mockPdfInstance.addPage).toHaveBeenCalled();
+      expect(mockPdfInstance.save).toHaveBeenCalledWith('my-deck-v1.pdf');
+    });
   });
 });

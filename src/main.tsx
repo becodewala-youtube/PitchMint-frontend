@@ -11,11 +11,14 @@ Sentry.init({
   dsn: import.meta.env.VITE_SENTRY_DSN,
   environment: import.meta.env.MODE,
   beforeSend(event, hint) {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const originalException = hint.originalException as any;
-    if (originalException?.requestId) {
+    const originalException = hint.originalException as { requestId?: string } | null | undefined;
+    if (originalException && typeof originalException === 'object' && originalException.requestId) {
       if (!event.tags) event.tags = {};
       event.tags.requestId = originalException.requestId;
+    }
+    if (event.user) {
+      delete event.user.email;
+      delete event.user.ip_address;
     }
     return event;
   }
@@ -23,13 +26,14 @@ Sentry.init({
 
 // eslint-disable-next-line react-refresh/only-export-components
 const ErrorFallback = () => (
-  <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 p-4">
-    <div className="max-w-md w-full bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 text-center">
+  <div className="min-h-screen flex items-center justify-center bg-[#000000] text-white p-4">
+    <div className="max-w-md w-full bg-[#0a0a0a] border border-white/10 rounded-2xl shadow-lg p-6 text-center">
       <h2 className="text-2xl font-bold mb-4">Something went wrong</h2>
-      <p className="text-gray-600 dark:text-gray-400 mb-6">We've been notified. Please refresh the page.</p>
+      <p className="text-gray-400 mb-6">We've been notified. Please refresh the page.</p>
       <button 
+        type="button"
         onClick={() => window.location.reload()}
-        className="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-md transition-colors"
+        className="px-4 py-2 bg-[#7c3aed] hover:bg-[#6d28d9] text-white rounded-lg font-medium transition-colors"
       >
         Refresh Page
       </button>
