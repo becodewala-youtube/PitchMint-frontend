@@ -166,7 +166,9 @@ const Dashboard = () => {
                 <span>Search tools or ideas...</span>
               </span>
               <kbd className="px-1.5 py-0.5 rounded bg-[#141414] border border-white/10 text-[10px] font-mono text-gray-300">
-                ⌘K
+                {typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent)
+                  ? '⌘K'
+                  : 'Ctrl+K'}
               </kbd>
             </button>
 

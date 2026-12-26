@@ -15,8 +15,7 @@ export function App() {
 
   useEffect(() => {
     if (user) {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      Sentry.setUser({ id: (user as any)._id, email: (user as any).email });
+      Sentry.setUser({ id: user._id });
     } else {
       Sentry.setUser(null);
     }
