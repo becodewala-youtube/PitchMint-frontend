@@ -10,14 +10,32 @@ const __dirname = path.dirname(__filename);
 const backendDir = process.env.CI ? '../backend' : '../PitchMint-Backend';
 dotenv.config({ path: path.resolve(__dirname, `${backendDir}/.env`) });
 
+function toE2eMongoUri(uri: string): string {
+  try {
+    const parsed = new URL(uri);
+    const dbName = parsed.pathname.replace(/^\/+/, '');
+    if (dbName.includes('IDEA_E2E') || dbName.endsWith('_E2E')) {
+      return uri;
+    }
+    if (!dbName) {
+      parsed.pathname = '/pitchmint_E2E';
+    } else if (dbName.includes('IDEA')) {
+      parsed.pathname = `/${dbName.replace('IDEA', 'IDEA_E2E')}`;
+    } else {
+      parsed.pathname = `/${dbName}_E2E`;
+    }
+    return parsed.toString();
+  } catch {
+    // Fallback for non-standard connection strings (e.g., multi-host replica sets)
+    const [base, query] = uri.split('?');
+    const updatedBase = base.includes('_E2E') ? base : `${base}_E2E`;
+    return query ? `${updatedBase}?${query}` : updatedBase;
+  }
+}
+
 let e2eMongoUri = 'mongodb://127.0.0.1:27017/pitchmint-e2e-local';
 if (process.env.MONGODB_URI) {
-  e2eMongoUri = process.env.MONGODB_URI;
-  if (e2eMongoUri.includes('IDEA')) {
-    e2eMongoUri = e2eMongoUri.replace('IDEA', 'IDEA_E2E');
-  } else if (!e2eMongoUri.includes('_E2E')) {
-    e2eMongoUri += '_E2E';
-  }
+  e2eMongoUri = toE2eMongoUri(process.env.MONGODB_URI);
 }
 
 /**
@@ -42,7 +60,7 @@ export default defineConfig({
     baseURL: 'http://127.0.0.1:5174',
 
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
-    trace: 'on',
+    trace: 'on-first-retry',
     screenshot: 'only-on-failure',
   },
 
