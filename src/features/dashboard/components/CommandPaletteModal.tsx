@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import type { Idea } from '@/features/ideas/store/ideaSlice';
 import { ROUTES } from '@/app/router/routes.config';
+import { useDialogA11y } from '@/shared/hooks/useDialogA11y';
 
 interface CommandPaletteModalProps {
   isOpen: boolean;
@@ -32,16 +33,12 @@ const CommandPaletteModal = ({
 }: CommandPaletteModalProps) => {
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
+  const dialogRef = useDialogA11y(isOpen, onClose);
 
   useEffect(() => {
     if (!isOpen) return;
     setQuery('');
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isOpen, onClose]);
+  }, [isOpen]);
 
   const actions = useMemo(() => {
     const toolItems = [
@@ -132,6 +129,7 @@ const CommandPaletteModal = ({
           className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-start justify-center pt-24 px-4"
         >
           <motion.div
+            ref={dialogRef}
             role="dialog"
             aria-modal="true"
             aria-label="Quick command palette"

@@ -1,7 +1,7 @@
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { useAppDispatch } from "@/shared/hooks";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   Menu,
   X,
@@ -30,8 +30,11 @@ import { getUserInitials } from "@/shared/utils/userAvatar.util";
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [showToolsDropdown, setShowToolsDropdown] = useState(false);
+  const [showProfileDropdown, setShowProfileDropdown] = useState(false);
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const toolsRef = useRef<HTMLDivElement | null>(null);
+  const profileRef = useRef<HTMLDivElement | null>(null);
   const { user, isAuthenticated } = useSelector(
     (state: RootState) => state.auth
   );
@@ -52,13 +55,38 @@ const Navbar = () => {
     };
     
     if (isLandingPage) {
-      window.addEventListener("scroll", handleScroll);
+      window.addEventListener("scroll", handleScroll, { passive: true });
       handleScroll(); // Check initial position
       return () => window.removeEventListener("scroll", handleScroll);
     } else {
       setScrolled(true);
     }
   }, [isLandingPage]);
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setShowToolsDropdown(false);
+        setShowProfileDropdown(false);
+        setIsOpen(false);
+      }
+    };
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as Node;
+      if (toolsRef.current && !toolsRef.current.contains(target)) {
+        setShowToolsDropdown(false);
+      }
+      if (profileRef.current && !profileRef.current.contains(target)) {
+        setShowProfileDropdown(false);
+      }
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
 
   const toggleMenu = () => setIsOpen(!isOpen);
 
@@ -78,8 +106,8 @@ const Navbar = () => {
   const navbarClasses = isLandingPage
     ? `fixed z-50 transition-all duration-500 ${
         scrolled
-          ? "top-6 left-1/2 -translate-x-1/2 w-[90%] max-w-[1000px] rounded-full bg-white/5 backdrop-blur-xl border border-white/10 shadow-[0_10px_40px_rgba(0,0,0,0.5)] opacity-100"
-          : "top-0 inset-x-0 w-full opacity-0 pointer-events-none -translate-y-4"
+          ? "top-6 left-1/2 -translate-x-1/2 w-[90%] max-w-[1000px] rounded-full bg-white/5 backdrop-blur-xl border border-white/10 shadow-[0_10px_40px_rgba(0,0,0,0.5)] opacity-100 visible"
+          : "top-0 inset-x-0 w-full opacity-0 invisible pointer-events-none -translate-y-4"
       }`
     : "fixed top-0 inset-x-0 z-50 bg-black/50 backdrop-blur-md border-b border-white/10 transition-all duration-300";
 
@@ -111,25 +139,31 @@ const Navbar = () => {
                   </Link>
 
                   {/* Tools Dropdown */}
-                  <div className="relative group">
+                  <div
+                    ref={toolsRef}
+                    className="relative group"
+                    onMouseEnter={() => setShowToolsDropdown(true)}
+                    onMouseLeave={() => setShowToolsDropdown(false)}
+                  >
                     <button
-                      onMouseEnter={() => setShowToolsDropdown(true)}
-                      onMouseLeave={() => setShowToolsDropdown(false)}
+                      type="button"
+                      aria-expanded={showToolsDropdown}
+                      aria-haspopup="menu"
+                      onClick={() => setShowToolsDropdown((prev) => !prev)}
                       className="flex items-center px-3 py-2 rounded-lg text-sm font-medium text-gray-300 hover:text-white hover:bg-white/5 transition-all duration-200"
                     >
                       Tools
-                      <ChevronDown className="w-4 h-4 ml-1 transition-transform duration-300 group-hover:rotate-180 text-gray-500" />
+                      <ChevronDown className={`w-4 h-4 ml-1 transition-transform duration-300 text-gray-500 ${showToolsDropdown ? "rotate-180" : ""}`} aria-hidden="true" />
                     </button>
 
                     {/* Dropdown Menu */}
                     <div
+                      role="menu"
                       className={`absolute left-0 mt-2 w-64 rounded-xl shadow-2xl backdrop-blur-xl border border-white/10 bg-[#0a0a0a]/95 transition-all duration-300 overflow-hidden ${
                         showToolsDropdown
                           ? "opacity-100 visible translate-y-0"
                           : "opacity-0 invisible -translate-y-2"
                       }`}
-                      onMouseEnter={() => setShowToolsDropdown(true)}
-                      onMouseLeave={() => setShowToolsDropdown(false)}
                     >
                       <div className="p-3 bg-white/[0.02] border-b border-white/5">
                         <p className="text-[11px] font-bold uppercase tracking-widest text-gray-500">
@@ -138,28 +172,28 @@ const Navbar = () => {
                       </div>
                       
                       <div className="p-1">
-                        <Link to="/submit-idea" className="flex items-center px-4 py-2.5 rounded-lg text-sm font-medium text-gray-300 hover:text-white hover:bg-white/5 transition-all duration-200 group">
-                          <Brain className="w-4 h-4 mr-3 text-purple-400 group-hover:text-purple-300" />
+                        <Link to="/submit-idea" onClick={() => setShowToolsDropdown(false)} className="flex items-center px-4 py-2.5 rounded-lg text-sm font-medium text-gray-300 hover:text-white hover:bg-white/5 transition-all duration-200 group">
+                          <Brain className="w-4 h-4 mr-3 text-purple-400 group-hover:text-purple-300" aria-hidden="true" />
                           Submit Idea
                         </Link>
-                        <Link to="/competitors" className="flex items-center px-4 py-2.5 rounded-lg text-sm font-medium text-gray-300 hover:text-white hover:bg-white/5 transition-all duration-200 group">
-                          <Users className="w-4 h-4 mr-3 text-blue-400 group-hover:text-blue-300" />
+                        <Link to="/competitors" onClick={() => setShowToolsDropdown(false)} className="flex items-center px-4 py-2.5 rounded-lg text-sm font-medium text-gray-300 hover:text-white hover:bg-white/5 transition-all duration-200 group">
+                          <Users className="w-4 h-4 mr-3 text-blue-400 group-hover:text-blue-300" aria-hidden="true" />
                           Competitors
                         </Link>
-                        <Link to="/pitch-simulator" className="flex items-center px-4 py-2.5 rounded-lg text-sm font-medium text-gray-300 hover:text-white hover:bg-white/5 transition-all duration-200 group">
-                          <MessageSquare className="w-4 h-4 mr-3 text-emerald-400 group-hover:text-emerald-300" />
+                        <Link to="/pitch-simulator" onClick={() => setShowToolsDropdown(false)} className="flex items-center px-4 py-2.5 rounded-lg text-sm font-medium text-gray-300 hover:text-white hover:bg-white/5 transition-all duration-200 group">
+                          <MessageSquare className="w-4 h-4 mr-3 text-emerald-400 group-hover:text-emerald-300" aria-hidden="true" />
                           Pitch Arena
                         </Link>
-                        <Link to="/market-research" className="flex items-center px-4 py-2.5 rounded-lg text-sm font-medium text-gray-300 hover:text-white hover:bg-white/5 transition-all duration-200 group">
-                          <TrendingUp className="w-4 h-4 mr-3 text-amber-400 group-hover:text-amber-300" />
+                        <Link to="/market-research" onClick={() => setShowToolsDropdown(false)} className="flex items-center px-4 py-2.5 rounded-lg text-sm font-medium text-gray-300 hover:text-white hover:bg-white/5 transition-all duration-200 group">
+                          <TrendingUp className="w-4 h-4 mr-3 text-amber-400 group-hover:text-amber-300" aria-hidden="true" />
                           Market Research
                         </Link>
-                        <Link to="/investor-matching" className="flex items-center px-4 py-2.5 rounded-lg text-sm font-medium text-gray-300 hover:text-white hover:bg-white/5 transition-all duration-200 group">
-                          <Target className="w-4 h-4 mr-3 text-red-400 group-hover:text-red-300" />
+                        <Link to="/investor-matching" onClick={() => setShowToolsDropdown(false)} className="flex items-center px-4 py-2.5 rounded-lg text-sm font-medium text-gray-300 hover:text-white hover:bg-white/5 transition-all duration-200 group">
+                          <Target className="w-4 h-4 mr-3 text-red-400 group-hover:text-red-300" aria-hidden="true" />
                           Investor Matching
                         </Link>
-                        <Link to="/history" className="flex items-center px-4 py-2.5 rounded-lg text-sm font-medium text-gray-300 hover:text-white hover:bg-white/5 transition-all duration-200 group">
-                          <HistoryIcon className="w-4 h-4 mr-3 text-gray-400 group-hover:text-white" />
+                        <Link to="/history" onClick={() => setShowToolsDropdown(false)} className="flex items-center px-4 py-2.5 rounded-lg text-sm font-medium text-gray-300 hover:text-white hover:bg-white/5 transition-all duration-200 group">
+                          <HistoryIcon className="w-4 h-4 mr-3 text-gray-400 group-hover:text-white" aria-hidden="true" />
                           History
                         </Link>
                       </div>
@@ -167,6 +201,7 @@ const Navbar = () => {
                   </div>
 
                   <button
+                    type="button"
                     onClick={handleInvestorsClick}
                     className={`flex items-center px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
                       user?.isPremium
@@ -174,7 +209,7 @@ const Navbar = () => {
                         : "text-purple-400 hover:text-purple-300 hover:bg-purple-500/10"
                     }`}
                   >
-                    {user?.isPremium ? <Star className="w-4 h-4 mr-1.5 fill-current" /> : <Crown className="w-4 h-4 mr-1.5" />}
+                    {user?.isPremium ? <Star className="w-4 h-4 mr-1.5 fill-current" aria-hidden="true" /> : <Crown className="w-4 h-4 mr-1.5" aria-hidden="true" />}
                     Investors
                   </button>
 
@@ -183,13 +218,24 @@ const Navbar = () => {
                     to="/credits"
                     className="flex items-center px-3 py-2 rounded-lg text-sm font-medium text-gray-300 hover:text-white hover:bg-white/5 transition-all duration-200"
                   >
-                    <CreditCard className="w-4 h-4 mr-2 text-gray-400" />
+                    <CreditCard className="w-4 h-4 mr-2 text-gray-400" aria-hidden="true" />
                     <span>{user?.credits || 0}</span>
                   </Link>
 
                   {/* Profile Dropdown */}
-                  <div className="relative group ml-2">
-                    <button className="flex items-center px-2 py-1.5 rounded-lg text-sm font-medium text-gray-300 hover:text-white hover:bg-white/5 transition-all duration-200">
+                  <div
+                    ref={profileRef}
+                    className="relative group ml-2"
+                    onMouseEnter={() => setShowProfileDropdown(true)}
+                    onMouseLeave={() => setShowProfileDropdown(false)}
+                  >
+                    <button
+                      type="button"
+                      aria-expanded={showProfileDropdown}
+                      aria-haspopup="menu"
+                      onClick={() => setShowProfileDropdown((prev) => !prev)}
+                      className="flex items-center px-2 py-1.5 rounded-lg text-sm font-medium text-gray-300 hover:text-white hover:bg-white/5 transition-all duration-200"
+                    >
                       {user?.profilePicture ? (
                         <img
                           src={user.profilePicture}
@@ -209,20 +255,29 @@ const Navbar = () => {
                     </button>
 
                     {/* Dropdown Menu */}
-                    <div className="absolute right-0 mt-2 w-48 rounded-xl shadow-2xl backdrop-blur-xl border border-white/10 bg-[#0a0a0a]/95 transition-all duration-300 opacity-0 invisible group-hover:opacity-100 group-hover:visible group-hover:translate-y-0 -translate-y-2">
+                    <div
+                      role="menu"
+                      className={`absolute right-0 mt-2 w-48 rounded-xl shadow-2xl backdrop-blur-xl border border-white/10 bg-[#0a0a0a]/95 transition-all duration-300 ${
+                        showProfileDropdown
+                          ? "opacity-100 visible translate-y-0"
+                          : "opacity-0 invisible -translate-y-2"
+                      }`}
+                    >
                       <div className="p-1">
                         <Link
                           to="/settings"
+                          onClick={() => setShowProfileDropdown(false)}
                           className="flex items-center px-3 py-2.5 rounded-lg text-sm font-medium text-gray-300 hover:text-white hover:bg-white/5 transition-all duration-200"
                         >
-                          <User className="w-4 h-4 mr-3 text-gray-400" />
+                          <User className="w-4 h-4 mr-3 text-gray-400" aria-hidden="true" />
                           Settings
                         </Link>
                         <button
+                          type="button"
                           onClick={handleLogout}
                           className="w-full flex items-center px-3 py-2.5 rounded-lg text-sm font-medium text-red-400 hover:text-red-300 hover:bg-red-500/10 transition-all duration-200"
                         >
-                          <LogOut className="w-4 h-4 mr-3" />
+                          <LogOut className="w-4 h-4 mr-3" aria-hidden="true" />
                           Logout
                         </button>
                       </div>
@@ -232,10 +287,10 @@ const Navbar = () => {
               ) : isLandingPage ? (
                 <div className="flex items-center gap-10">
                   <div className="hidden lg:flex items-center gap-8 text-[14px] font-medium text-gray-300">
-                    <a href="#pricing" className="hover:text-white transition-colors">Pricing</a>
+                    <Link to="/about" className="hover:text-white transition-colors">About</Link>
                     <a href="#testimonials" className="hover:text-white transition-colors">Testimonials</a>
-                    <a href="#blogs" className="hover:text-white transition-colors">Blogs</a>
-                    <a href="#newsletter" className="hover:text-white transition-colors">Newsletter</a>
+                    <Link to="/help" className="hover:text-white transition-colors">Help</Link>
+                    <Link to="/contact" className="hover:text-white transition-colors">Contact</Link>
                   </div>
                   <Link
                     to="/signup"
@@ -270,11 +325,13 @@ const Navbar = () => {
             {/* Mobile menu button */}
             <div className="flex items-center lg:hidden">
               <button
+                type="button"
                 onClick={toggleMenu}
+                aria-expanded={isOpen}
                 aria-label={isOpen ? "Close main menu" : "Open main menu"}
                 className="p-2 rounded-lg text-gray-400 hover:text-white hover:bg-white/5 transition-colors"
               >
-                {isOpen ? <X size={24} /> : <Menu size={24} />}
+                {isOpen ? <X size={24} aria-hidden="true" /> : <Menu size={24} aria-hidden="true" />}
               </button>
             </div>
           </div>

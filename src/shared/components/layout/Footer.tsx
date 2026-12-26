@@ -4,9 +4,9 @@ import { Link } from "react-router-dom"
 
 const Footer = () => {
   const socialLinks = [
-    { name: 'Twitter', icon: Twitter, url: '#' },
-    { name: 'LinkedIn', icon: Linkedin, url: '#' },
-    { name: 'GitHub', icon: Github, url: '#' },
+    { name: 'Twitter', icon: Twitter },
+    { name: 'LinkedIn', icon: Linkedin },
+    { name: 'GitHub', icon: Github },
   ];
 
   const quickLinks = [
@@ -71,11 +71,15 @@ const Footer = () => {
         <div>
           <h4 className="text-white font-semibold mb-6 text-[15px]">Socials</h4>
           <ul className="space-y-3.5">
-            {socialLinks.map(({ name, icon: Icon, url }) => (
+            {socialLinks.map(({ name, icon: Icon }) => (
               <li key={name}>
-                <a href={url} className="text-[14px] text-gray-400 hover:text-white transition-colors flex items-center gap-2.5">
-                  <Icon className="w-4 h-4" /> {name}
-                </a>
+                <span
+                  aria-disabled="true"
+                  title={`${name} link coming soon`}
+                  className="text-[14px] text-gray-500 flex items-center gap-2.5 cursor-default select-none"
+                >
+                  <Icon className="w-4 h-4" aria-hidden="true" /> {name}
+                </span>
               </li>
             ))}
           </ul>

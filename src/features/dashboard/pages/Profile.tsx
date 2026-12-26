@@ -218,16 +218,18 @@ const Profile = () => {
 
         {/* Alerts */}
         {error && (
-          <div className="mb-5 p-3 rounded-xl border border-red-500/30 bg-red-950/20 text-red-400 text-[12px] flex items-center justify-between gap-2">
+          <div role="alert" className="mb-5 p-3 rounded-xl border border-red-500/30 bg-red-950/20 text-red-400 text-[12px] flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 shrink-0 text-red-400" />
+              <AlertCircle className="w-4 h-4 shrink-0 text-red-400" aria-hidden="true" />
               <span>{error}</span>
             </div>
-            <button 
-              onClick={() => setError('')} 
+            <button
+              type="button"
+              onClick={() => setError('')}
+              aria-label="Dismiss error"
               className="text-red-400 hover:text-red-300 cursor-pointer p-0.5"
             >
-              <X className="w-3.5 h-3.5" />
+              <X className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
           </div>
         )}
@@ -270,11 +272,16 @@ const Profile = () => {
                     {getUserInitials(user?.name)}
                   </div>
                 </div>
-                <label className={`absolute -bottom-1 -right-1 w-6 h-6 bg-[#7c3aed] hover:bg-[#6d28d9] rounded-lg flex items-center justify-center cursor-pointer transition-all shadow-md ${loading ? 'opacity-50 cursor-not-allowed' : ''}`}>
-                  <Camera className="w-3 h-3 text-white" />
+                <label
+                  htmlFor="profile-avatar-upload"
+                  className={`absolute -bottom-1 -right-1 w-6 h-6 bg-[#7c3aed] hover:bg-[#6d28d9] rounded-lg flex items-center justify-center cursor-pointer transition-all shadow-md ${loading ? 'opacity-50 cursor-not-allowed' : ''}`}
+                >
+                  <Camera className="w-3 h-3 text-white" aria-hidden="true" />
                   <input
+                    id="profile-avatar-upload"
                     type="file"
                     accept="image/*"
+                    aria-label="Upload profile picture"
                     onChange={handleAvatarUpload}
                     className="hidden"
                     disabled={loading}
@@ -335,10 +342,11 @@ const Profile = () => {
                 <form onSubmit={handleProfileUpdate} className="space-y-4">
                   <div className="space-y-3">
                     <div>
-                      <label className="block text-[11px] font-medium text-gray-300 mb-1.5">
+                      <label htmlFor="profile-full-name" className="block text-[11px] font-medium text-gray-300 mb-1.5">
                         Full Name
                       </label>
                       <input
+                        id="profile-full-name"
                         type="text"
                         value={profileData.name}
                         onChange={(e) => setProfileData(prev => ({ ...prev, name: e.target.value }))}
@@ -348,10 +356,11 @@ const Profile = () => {
                     </div>
                     
                     <div>
-                      <label className="block text-[11px] font-medium text-gray-300 mb-1.5">
+                      <label htmlFor="profile-email" className="block text-[11px] font-medium text-gray-300 mb-1.5">
                         Email Address
                       </label>
                       <input
+                        id="profile-email"
                         type="email"
                         value={profileData.email}
                         readOnly
@@ -414,10 +423,11 @@ const Profile = () => {
                   <form onSubmit={handleProfileUpdate} className="space-y-4">
                     <div className="space-y-3">
                       <div className="relative">
-                        <label className="block text-[11px] font-medium text-gray-300 mb-1.5">
+                        <label htmlFor="profile-new-password" className="block text-[11px] font-medium text-gray-300 mb-1.5">
                           New Password
                         </label>
                         <input
+                          id="profile-new-password"
                           type={showNewPassword ? 'text' : 'password'}
                           value={profileData.newPassword}
                           onChange={(e) => setProfileData(prev => ({ ...prev, newPassword: e.target.value }))}
@@ -427,19 +437,20 @@ const Profile = () => {
                         />
                         <button
                           type="button"
+                          aria-label={showNewPassword ? 'Hide new password' : 'Show new password'}
                           onClick={() => setShowNewPassword(prev => !prev)}
                           className="absolute right-3 top-[32px] text-gray-400 hover:text-gray-200 cursor-pointer"
-                          tabIndex={-1}
                         >
-                          {showNewPassword ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                          {showNewPassword ? <EyeOff className="h-3.5 w-3.5" aria-hidden="true" /> : <Eye className="h-3.5 w-3.5" aria-hidden="true" />}
                         </button>
                       </div>
 
                       <div className="relative">
-                        <label className="block text-[11px] font-medium text-gray-300 mb-1.5">
+                        <label htmlFor="profile-confirm-password" className="block text-[11px] font-medium text-gray-300 mb-1.5">
                           Confirm New Password
                         </label>
                         <input
+                          id="profile-confirm-password"
                           type={showConfirmPassword ? 'text' : 'password'}
                           value={profileData.confirmPassword}
                           onChange={(e) => setProfileData(prev => ({ ...prev, confirmPassword: e.target.value }))}
@@ -449,11 +460,11 @@ const Profile = () => {
                         />
                         <button
                           type="button"
+                          aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
                           onClick={() => setShowConfirmPassword(prev => !prev)}
                           className="absolute right-3 top-[32px] text-gray-400 hover:text-gray-200 cursor-pointer"
-                          tabIndex={-1}
                         >
-                          {showConfirmPassword ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                          {showConfirmPassword ? <EyeOff className="h-3.5 w-3.5" aria-hidden="true" /> : <Eye className="h-3.5 w-3.5" aria-hidden="true" />}
                         </button>
                       </div>
                     </div>

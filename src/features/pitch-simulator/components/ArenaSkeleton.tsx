@@ -1,6 +1,6 @@
 const ArenaSkeleton = () => {
   return (
-    <div className="space-y-6">
+    <div role="status" aria-busy="true" aria-label="Loading pitch arena" className="space-y-6">
       {/* Header Skeleton */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div className="flex items-center gap-3">

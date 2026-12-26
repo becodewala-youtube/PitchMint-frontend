@@ -32,7 +32,7 @@ describe('Signin page component', () => {
 
     expect(screen.getByText('Welcome Back')).toBeInTheDocument();
     expect(screen.getByLabelText(/Email Address/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/Password/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Password/i, { selector: 'input' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Sign in/i })).toBeInTheDocument();
     expect(screen.getByText('Forgot your password?')).toBeInTheDocument();
     expect(screen.getByText('Sign up')).toBeInTheDocument();
@@ -40,7 +40,7 @@ describe('Signin page component', () => {
 
   it('toggles password visibility when eye icon is clicked', () => {
     renderWithProviders(<Signin />);
-    const passwordInput = screen.getByLabelText(/Password/i) as HTMLInputElement;
+    const passwordInput = screen.getByLabelText(/Password/i, { selector: 'input' }) as HTMLInputElement;
     expect(passwordInput.type).toBe('password');
 
     // Toggle button is inside password group
@@ -65,7 +65,7 @@ describe('Signin page component', () => {
     fireEvent.change(screen.getByLabelText(/Email Address/i), {
       target: { value: 'user@example.com' },
     });
-    fireEvent.change(screen.getByLabelText(/Password/i), {
+    fireEvent.change(screen.getByLabelText(/Password/i, { selector: 'input' }), {
       target: { value: 'password123' },
     });
 
@@ -88,7 +88,7 @@ describe('Signin page component', () => {
     fireEvent.change(screen.getByLabelText(/Email Address/i), {
       target: { value: 'unverified@example.com' },
     });
-    fireEvent.change(screen.getByLabelText(/Password/i), {
+    fireEvent.change(screen.getByLabelText(/Password/i, { selector: 'input' }), {
       target: { value: 'pass123' },
     });
 

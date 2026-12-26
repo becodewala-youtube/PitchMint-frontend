@@ -1,6 +1,6 @@
 const InvestorDirectorySkeleton = () => {
   return (
-    <div className="space-y-6">
+    <div role="status" aria-busy="true" aria-label="Loading investors" className="space-y-6">
       {/* Header Skeleton */}
       <div className="flex flex-col items-center justify-center mb-6">
         <div className="w-10 h-10 bg-white/10 rounded-xl mb-3 animate-pulse"></div>

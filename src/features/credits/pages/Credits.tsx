@@ -113,16 +113,18 @@ const Credits = () => {
 
         {/* Error Message */}
         {error && (
-          <div className="mb-5 p-3 rounded-xl border border-red-500/30 bg-red-950/20 text-red-400 text-[12px] flex items-center justify-between gap-2">
+          <div role="alert" className="mb-5 p-3 rounded-xl border border-red-500/30 bg-red-950/20 text-red-400 text-[12px] flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 shrink-0 text-red-400" />
+              <AlertCircle className="w-4 h-4 shrink-0 text-red-400" aria-hidden="true" />
               <span>{error}</span>
             </div>
-            <button 
-              onClick={() => dispatch(setError(null))} 
+            <button
+              type="button"
+              onClick={() => dispatch(setError(null))}
+              aria-label="Dismiss error"
               className="text-red-400 hover:text-red-300 cursor-pointer p-0.5"
             >
-              <X className="w-3.5 h-3.5" />
+              <X className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
           </div>
         )}

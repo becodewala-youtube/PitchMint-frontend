@@ -159,13 +159,13 @@ const Signin = () => {
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
-                  className="absolute inset-y-0 right-0 pr-3 flex items-center focus:outline-none group"
-                  tabIndex={-1}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  className="absolute inset-y-0 right-0 pr-3 flex items-center focus:outline-none focus-visible:text-white group"
                 >
                   {showPassword ? (
-                    <EyeOff className="h-3 w-3 text-gray-500 group-hover:text-gray-300 transition-colors" />
+                    <EyeOff className="h-3 w-3 text-gray-500 group-hover:text-gray-300 transition-colors" aria-hidden="true" />
                   ) : (
-                    <Eye className="h-3 w-3 text-gray-500 group-hover:text-gray-300 transition-colors" />
+                    <Eye className="h-3 w-3 text-gray-500 group-hover:text-gray-300 transition-colors" aria-hidden="true" />
                   )}
                 </button>
               </div>

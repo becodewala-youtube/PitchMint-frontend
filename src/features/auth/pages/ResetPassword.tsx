@@ -207,6 +207,7 @@ const ResetPassword = () => {
           <form onSubmit={handleSubmit} className="relative space-y-5">
             {error && (
               <motion.div
+                role="alert"
                 className="bg-gradient-to-r from-red-500/10 to-pink-500/10 border border-red-500/50 text-red-500 px-4 py-3 rounded-xl relative text-sm backdrop-blur-sm"
                 initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -306,14 +307,14 @@ const ResetPassword = () => {
                 />
                 <button
                   type="button"
+                  aria-label={showNewPassword ? "Hide new password" : "Show new password"}
                   onClick={() => setShowNewPassword((prev) => !prev)}
-                  className="absolute inset-y-0 right-0 pr-4 flex items-center focus:outline-none group"
-                  tabIndex={-1}
+                  className="absolute inset-y-0 right-0 pr-4 flex items-center group"
                 >
                   {showNewPassword ? (
-                    <EyeOff className={`h-5 w-5 text-gray-500 group-hover:text-gray-400 transition-colors`} />
+                    <EyeOff className={`h-5 w-5 text-gray-500 group-hover:text-gray-400 transition-colors`} aria-hidden="true" />
                   ) : (
-                    <Eye className={`h-5 w-5 text-gray-500 group-hover:text-gray-400 transition-colors`} />
+                    <Eye className={`h-5 w-5 text-gray-500 group-hover:text-gray-400 transition-colors`} aria-hidden="true" />
                   )}
                 </button>
               </div>
@@ -347,14 +348,14 @@ const ResetPassword = () => {
                 />
                 <button
                   type="button"
+                  aria-label={showConfirmPassword ? "Hide confirm password" : "Show confirm password"}
                   onClick={() => setShowConfirmPassword((prev) => !prev)}
-                  className="absolute inset-y-0 right-0 pr-4 flex items-center focus:outline-none group"
-                  tabIndex={-1}
+                  className="absolute inset-y-0 right-0 pr-4 flex items-center group"
                 >
                   {showConfirmPassword ? (
-                    <EyeOff className={`h-5 w-5 text-gray-500 group-hover:text-gray-400 transition-colors`} />
+                    <EyeOff className={`h-5 w-5 text-gray-500 group-hover:text-gray-400 transition-colors`} aria-hidden="true" />
                   ) : (
-                    <Eye className={`h-5 w-5 text-gray-500 group-hover:text-gray-400 transition-colors`} />
+                    <Eye className={`h-5 w-5 text-gray-500 group-hover:text-gray-400 transition-colors`} aria-hidden="true" />
                   )}
                 </button>
               </div>

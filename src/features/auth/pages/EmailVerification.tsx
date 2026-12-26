@@ -118,7 +118,8 @@ const EmailVerification = () => {
 
           <form onSubmit={handleVerify} className="space-y-6">
             {error && (
-              <motion.div 
+              <motion.div
+                role="alert"
                 className="bg-gradient-to-r from-red-500/10 to-pink-500/10 border border-red-500/50 text-red-500 px-4 py-3 rounded-xl"
                 initial={{ opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}

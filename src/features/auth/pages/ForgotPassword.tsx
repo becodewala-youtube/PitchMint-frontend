@@ -124,6 +124,7 @@ const ForgotPassword = () => {
         <form onSubmit={handleSubmit} className="relative space-y-5">
           {error && (
             <motion.div
+              role="alert"
               className="bg-red-500/10 border border-red-500/20 text-red-500 px-3 py-2.5 rounded-lg relative text-[12px] flex items-center"
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}

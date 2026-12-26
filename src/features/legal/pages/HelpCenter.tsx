@@ -116,6 +116,7 @@ const HelpCenter = () => {
             />
             <input
               type="text"
+              aria-label="Search for help articles"
               placeholder="Search for help articles..."
               value={searchQuery}
               onChange={(e) => {
@@ -195,7 +196,7 @@ const HelpCenter = () => {
                         )}
                         {faq.category}
                       </span>
-                      <h3 className="text-[14px] font-semibold text-white">{faq.question}</h3>
+                      <span className="block text-[14px] font-semibold text-white">{faq.question}</span>
                     </div>
                     <span
                       className={`w-8 h-8 rounded-lg bg-[#141414] border border-white/10 flex items-center justify-center flex-shrink-0 text-gray-400 transition-transform duration-200 ${

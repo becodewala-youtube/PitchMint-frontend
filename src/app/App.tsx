@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useAppDispatch, useAppSelector } from './store/hooks';
 import * as Sentry from '@sentry/react';
 import { loadUser } from '@/features/auth/store/authSlice';
+import { MotionConfig } from 'framer-motion';
 import PageLayout from '@/shared/components/layout/PageLayout';
 import { AppRouter } from '@/app/router';
 
@@ -36,9 +37,11 @@ export function App() {
   }, [token, user, dispatch]);
 
   return (
-    <PageLayout>
-      <AppRouter />
-    </PageLayout>
+    <MotionConfig reducedMotion="user">
+      <PageLayout>
+        <AppRouter />
+      </PageLayout>
+    </MotionConfig>
   );
 }
 

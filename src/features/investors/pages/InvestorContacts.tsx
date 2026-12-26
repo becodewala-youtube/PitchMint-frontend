@@ -103,7 +103,12 @@ const InvestorContacts = () => {
           <h3 className="text-[16px] font-semibold mb-1 text-white">
             {isPremiumError ? 'Premium Access Required' : 'Error'}
           </h3>
-          <p className="text-[11px] sm:text-[12px] text-gray-400 mb-5">{error}</p>
+          <p
+            role={isPremiumError ? undefined : 'alert'}
+            className="text-[11px] sm:text-[12px] text-gray-400 mb-5"
+          >
+            {error}
+          </p>
           {isPremiumError && (
             <button
               onClick={() => setShowUpgradeModal(true)}
@@ -168,10 +173,11 @@ const InvestorContacts = () => {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
             <div>
-              <label className="block text-[11px] font-medium text-gray-400 mb-1.5">
+              <label htmlFor="investor-filter-type" className="block text-[11px] font-medium text-gray-400 mb-1.5">
                 Investor Type
               </label>
               <select
+                id="investor-filter-type"
                 value={filters.type}
                 onChange={(e) => setFilters((prev) => ({ ...prev, type: e.target.value }))}
                 className="w-full py-1.5 px-3 text-[12px] rounded-lg border bg-[#141414] border-white/10 text-white focus:outline-none focus:border-[#7c3aed] focus:ring-1 focus:ring-[#7c3aed] transition-colors cursor-pointer"
@@ -185,10 +191,11 @@ const InvestorContacts = () => {
               </select>
             </div>
             <div>
-              <label className="block text-[11px] font-medium text-gray-400 mb-1.5">
+              <label htmlFor="investor-filter-industry" className="block text-[11px] font-medium text-gray-400 mb-1.5">
                 Industry Focus
               </label>
               <select
+                id="investor-filter-industry"
                 value={filters.industry}
                 onChange={(e) => setFilters((prev) => ({ ...prev, industry: e.target.value }))}
                 className="w-full py-1.5 px-3 text-[12px] rounded-lg border bg-[#141414] border-white/10 text-white focus:outline-none focus:border-[#7c3aed] focus:ring-1 focus:ring-[#7c3aed] transition-colors cursor-pointer"

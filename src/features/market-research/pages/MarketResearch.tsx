@@ -168,11 +168,12 @@ const MarketResearch = () => {
         <div className="rounded-[18px] bg-[#0a0a0a]/95 backdrop-blur-xl border border-white/10 p-4 sm:p-5 mb-6 shadow-2xl">
           <form onSubmit={handleAnalyze} className="space-y-4">
             <div>
-              <label className="flex items-center gap-1.5 text-[11px] font-medium text-gray-300 mb-1.5">
-                <Target className="w-3.5 h-3.5 text-[#7c3aed]" />
+              <label htmlFor="market-research-idea" className="flex items-center gap-1.5 text-[11px] font-medium text-gray-300 mb-1.5">
+                <Target className="w-3.5 h-3.5 text-[#7c3aed]" aria-hidden="true" />
                 Startup Idea
               </label>
               <textarea
+                id="market-research-idea"
                 value={ideaText}
                 onChange={(e) => setIdeaText(e.target.value)}
                 rows={3}
@@ -183,11 +184,12 @@ const MarketResearch = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
               <div>
-                <label className="flex items-center gap-1.5 text-[11px] font-medium text-gray-300 mb-1.5">
-                  <BarChart3 className="w-3.5 h-3.5 text-[#7c3aed]" />
+                <label htmlFor="market-research-industry" className="flex items-center gap-1.5 text-[11px] font-medium text-gray-300 mb-1.5">
+                  <BarChart3 className="w-3.5 h-3.5 text-[#7c3aed]" aria-hidden="true" />
                   Industry
                 </label>
                 <select
+                  id="market-research-industry"
                   value={industry}
                   onChange={(e) => setIndustry(e.target.value)}
                   className="w-full px-3 py-2 text-[12px] rounded-xl border border-white/10 bg-[#141414] text-white focus:border-[#7c3aed] focus:ring-1 focus:ring-[#7c3aed]/30 focus:outline-none transition-all cursor-pointer"
@@ -200,11 +202,12 @@ const MarketResearch = () => {
               </div>
 
               <div>
-                <label className="flex items-center gap-1.5 text-[11px] font-medium text-gray-300 mb-1.5">
-                  <Globe className="w-3.5 h-3.5 text-[#7c3aed]" />
+                <label htmlFor="market-research-region" className="flex items-center gap-1.5 text-[11px] font-medium text-gray-300 mb-1.5">
+                  <Globe className="w-3.5 h-3.5 text-[#7c3aed]" aria-hidden="true" />
                   Target Region
                 </label>
                 <select
+                  id="market-research-region"
                   value={targetRegion}
                   onChange={(e) => setTargetRegion(e.target.value)}
                   className="w-full px-3 py-2 text-[12px] rounded-xl border border-white/10 bg-[#141414] text-white focus:border-[#7c3aed] focus:ring-1 focus:ring-[#7c3aed]/30 focus:outline-none transition-all cursor-pointer"
@@ -240,8 +243,8 @@ const MarketResearch = () => {
 
         {/* Error Message */}
         {error && (
-          <div className="mb-6 p-3 rounded-xl border border-red-500/30 bg-red-950/20 text-red-400 text-[12px] flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 shrink-0 text-red-400" />
+          <div role="alert" className="mb-6 p-3 rounded-xl border border-red-500/30 bg-red-950/20 text-red-400 text-[12px] flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 shrink-0 text-red-400" aria-hidden="true" />
             <span>{error}</span>
           </div>
         )}

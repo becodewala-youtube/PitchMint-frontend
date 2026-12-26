@@ -1,6 +1,6 @@
 const ActivityHistorySkeleton = () => {
   return (
-    <div className="space-y-8">
+    <div role="status" aria-busy="true" aria-label="Loading activity history" className="space-y-8">
       {/* Page Header Skeleton */}
       <div className="text-center space-y-2.5">
         <div className="h-7 w-60 mx-auto rounded-lg bg-white/[0.08] animate-pulse" />

@@ -162,12 +162,13 @@ const InvestorMatchmaking = () => {
 
         {/* Error Message */}
         {error && (
-          <div className="mb-6 p-3 rounded-xl border border-red-500/30 bg-red-950/20 text-red-400 text-[12px] flex items-center justify-between gap-2">
+          <div role="alert" className="mb-6 p-3 rounded-xl border border-red-500/30 bg-red-950/20 text-red-400 text-[12px] flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 shrink-0 text-red-400" />
+              <AlertCircle className="w-4 h-4 shrink-0 text-red-400" aria-hidden="true" />
               <span>{error}</span>
             </div>
-            <button 
+            <button
+              type="button"
               onClick={() => setError(null)}
               className="text-[11px] text-red-400 hover:text-red-300 font-medium ml-2 shrink-0 cursor-pointer"
             >
@@ -188,10 +189,11 @@ const InvestorMatchmaking = () => {
           <form onSubmit={handleSearch} className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
               <div>
-                <label className="block text-[11px] font-medium text-gray-300 mb-1.5">
+                <label htmlFor="match-industry" className="block text-[11px] font-medium text-gray-300 mb-1.5">
                   Industry *
                 </label>
                 <select
+                  id="match-industry"
                   value={criteria.industry}
                   onChange={(e) => setCriteria(prev => ({ ...prev, industry: e.target.value }))}
                   className="w-full px-3 py-2 text-[12px] rounded-xl border border-white/10 bg-[#141414] text-white focus:border-[#7c3aed] focus:ring-1 focus:ring-[#7c3aed]/30 focus:outline-none transition-all cursor-pointer"
@@ -204,10 +206,11 @@ const InvestorMatchmaking = () => {
               </div>
 
               <div>
-                <label className="block text-[11px] font-medium text-gray-300 mb-1.5">
+                <label htmlFor="match-stage" className="block text-[11px] font-medium text-gray-300 mb-1.5">
                   Funding Stage *
                 </label>
                 <select
+                  id="match-stage"
                   value={criteria.stage}
                   onChange={(e) => setCriteria(prev => ({ ...prev, stage: e.target.value }))}
                   className="w-full px-3 py-2 text-[12px] rounded-xl border border-white/10 bg-[#141414] text-white focus:border-[#7c3aed] focus:ring-1 focus:ring-[#7c3aed]/30 focus:outline-none transition-all cursor-pointer"
@@ -220,10 +223,11 @@ const InvestorMatchmaking = () => {
               </div>
 
               <div>
-                <label className="block text-[11px] font-medium text-gray-300 mb-1.5">
+                <label htmlFor="match-funding-amount" className="block text-[11px] font-medium text-gray-300 mb-1.5">
                   Funding Amount
                 </label>
                 <select
+                  id="match-funding-amount"
                   value={criteria.fundingAmount}
                   onChange={(e) => setCriteria(prev => ({ ...prev, fundingAmount: e.target.value }))}
                   className="w-full px-3 py-2 text-[12px] rounded-xl border border-white/10 bg-[#141414] text-white focus:border-[#7c3aed] focus:ring-1 focus:ring-[#7c3aed]/30 focus:outline-none transition-all cursor-pointer"
@@ -236,10 +240,11 @@ const InvestorMatchmaking = () => {
               </div>
 
               <div>
-                <label className="block text-[11px] font-medium text-gray-300 mb-1.5">
+                <label htmlFor="match-location" className="block text-[11px] font-medium text-gray-300 mb-1.5">
                   Location
                 </label>
                 <select
+                  id="match-location"
                   value={criteria.location}
                   onChange={(e) => setCriteria(prev => ({ ...prev, location: e.target.value }))}
                   className="w-full px-3 py-2 text-[12px] rounded-xl border border-white/10 bg-[#141414] text-white focus:border-[#7c3aed] focus:ring-1 focus:ring-[#7c3aed]/30 focus:outline-none transition-all cursor-pointer"
@@ -252,10 +257,11 @@ const InvestorMatchmaking = () => {
               </div>
 
               <div>
-                <label className="block text-[11px] font-medium text-gray-300 mb-1.5">
+                <label htmlFor="match-business-model" className="block text-[11px] font-medium text-gray-300 mb-1.5">
                   Business Model
                 </label>
                 <select
+                  id="match-business-model"
                   value={criteria.businessModel}
                   onChange={(e) => setCriteria(prev => ({ ...prev, businessModel: e.target.value }))}
                   className="w-full px-3 py-2 text-[12px] rounded-xl border border-white/10 bg-[#141414] text-white focus:border-[#7c3aed] focus:ring-1 focus:ring-[#7c3aed]/30 focus:outline-none transition-all cursor-pointer"

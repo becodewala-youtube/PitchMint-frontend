@@ -296,7 +296,8 @@ const IdeaPitchSimulator = () => {
 
         {/* Dismissible Error Banner */}
         {error && (
-          <motion.div 
+          <motion.div
+            role="alert"
             className="mb-4 flex items-center justify-between p-2.5 bg-red-500/10 border border-red-500/20 text-red-400 rounded-lg text-[11px] sm:text-[12px]"
             initial={{ opacity: 0, scale: 0.98 }}
             animate={{ opacity: 1, scale: 1 }}

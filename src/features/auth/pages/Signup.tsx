@@ -203,14 +203,14 @@ const Signup = () => {
                 />
                 <button
                   type="button"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
                   onClick={() => setShowPassword((prev) => !prev)}
-                  className="absolute inset-y-0 right-0 pr-4 flex items-center focus:outline-none group"
-                  tabIndex={-1}
+                  className="absolute inset-y-0 right-0 pr-4 flex items-center group"
                 >
                   {showPassword ? (
-                    <EyeOff className="h-3 w-3 text-gray-500 group-hover:text-gray-300 transition-colors" />
+                    <EyeOff className="h-3 w-3 text-gray-500 group-hover:text-gray-300 transition-colors" aria-hidden="true" />
                   ) : (
-                    <Eye className="h-3 w-3 text-gray-500 group-hover:text-gray-300 transition-colors" />
+                    <Eye className="h-3 w-3 text-gray-500 group-hover:text-gray-300 transition-colors" aria-hidden="true" />
                   )}
                 </button>
               </div>
@@ -240,14 +240,14 @@ const Signup = () => {
                 />
                 <button
                   type="button"
+                  aria-label={showConfirmPassword ? "Hide confirm password" : "Show confirm password"}
                   onClick={() => setShowConfirmPassword((prev) => !prev)}
-                  className="absolute inset-y-0 right-0 pr-4 flex items-center focus:outline-none group"
-                  tabIndex={-1}
+                  className="absolute inset-y-0 right-0 pr-4 flex items-center group"
                 >
                   {showConfirmPassword ? (
-                    <EyeOff className="h-3 w-3 text-gray-500 group-hover:text-gray-300 transition-colors" />
+                    <EyeOff className="h-3 w-3 text-gray-500 group-hover:text-gray-300 transition-colors" aria-hidden="true" />
                   ) : (
-                    <Eye className="h-3 w-3 text-gray-500 group-hover:text-gray-300 transition-colors" />
+                    <Eye className="h-3 w-3 text-gray-500 group-hover:text-gray-300 transition-colors" aria-hidden="true" />
                   )}
                 </button>
               </div>

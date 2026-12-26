@@ -34,7 +34,7 @@ describe('Signup page component', () => {
     expect(screen.getByLabelText(/Full Name/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/Email Address/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/^Password/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/Confirm Password/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Confirm Password/i, { selector: 'input' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Create Account/i })).toBeInTheDocument();
   });
 
@@ -44,7 +44,7 @@ describe('Signup page component', () => {
     fireEvent.change(screen.getByLabelText(/Full Name/i), { target: { value: 'Alice' } });
     fireEvent.change(screen.getByLabelText(/Email Address/i), { target: { value: 'alice@example.com' } });
     fireEvent.change(screen.getByLabelText(/^Password/i), { target: { value: 'short' } });
-    fireEvent.change(screen.getByLabelText(/Confirm Password/i), { target: { value: 'short' } });
+    fireEvent.change(screen.getByLabelText(/Confirm Password/i, { selector: 'input' }), { target: { value: 'short' } });
 
     fireEvent.submit(screen.getByRole('button', { name: /Create Account/i }));
 
@@ -57,7 +57,7 @@ describe('Signup page component', () => {
     fireEvent.change(screen.getByLabelText(/Full Name/i), { target: { value: 'Alice' } });
     fireEvent.change(screen.getByLabelText(/Email Address/i), { target: { value: 'alice@example.com' } });
     fireEvent.change(screen.getByLabelText(/^Password/i), { target: { value: 'password123' } });
-    fireEvent.change(screen.getByLabelText(/Confirm Password/i), { target: { value: 'mismatch456' } });
+    fireEvent.change(screen.getByLabelText(/Confirm Password/i, { selector: 'input' }), { target: { value: 'mismatch456' } });
 
     fireEvent.submit(screen.getByRole('button', { name: /Create Account/i }));
 
@@ -75,7 +75,7 @@ describe('Signup page component', () => {
     fireEvent.change(screen.getByLabelText(/Full Name/i), { target: { value: 'Alice Doe' } });
     fireEvent.change(screen.getByLabelText(/Email Address/i), { target: { value: 'alice@example.com' } });
     fireEvent.change(screen.getByLabelText(/^Password/i), { target: { value: 'password123' } });
-    fireEvent.change(screen.getByLabelText(/Confirm Password/i), { target: { value: 'password123' } });
+    fireEvent.change(screen.getByLabelText(/Confirm Password/i, { selector: 'input' }), { target: { value: 'password123' } });
 
     fireEvent.submit(screen.getByRole('button', { name: /Create Account/i }));
 
