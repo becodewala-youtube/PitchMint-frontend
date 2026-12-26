@@ -25,6 +25,12 @@ export default defineConfig({
         'src/assets/**',
         'src/**/__tests__/**',
       ],
+      thresholds: {
+        statements: 70,
+        branches: 62,
+        functions: 62,
+        lines: 72,
+      },
     },
   },
 });
